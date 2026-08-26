@@ -46,6 +46,20 @@ logs/
 # Local MCP tool descriptors (not part of the website)
 mcps/
 
-# Uncomment if you want to ignore environment files
-# .env
-# .env.local
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# PHP contact config (copy from api/contact.config.example.php)
+website/api/contact.config.php
+website/api/contact-dev.log
+website/vendor/
+website/composer.phar
+
+# Local / IDE
+website/.vs/
+terminals/
+
+# Sidecars
+*.xmp

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C·O·V·A • Strip studies</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, system-ui, sans-serif;
+            color: #fff;
+            background:
+                linear-gradient(to bottom, rgba(8,10,14,0.55), rgba(8,10,14,0.82)),
+                url('https://cova.ca/images/concept_bg.jpg') center 30% / cover no-repeat fixed;
+        }
+        main {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 72px 28px 80px;
+        }
+        h1 {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin: 0 0 10px;
+        }
+        p.lede {
+            margin: 0 0 36px;
+            font-size: 15px;
+            font-weight: 300;
+            line-height: 1.45;
+            color: rgba(255,255,255,0.78);
+        }
+        ol {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        a.study {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255,255,255,0.22);
+            color: #fff;
+            text-decoration: none;
+            background: rgba(0,0,0,0.28);
+        }
+        a.study:hover {
+            border-color: rgba(255,255,255,0.55);
+            background: rgba(0,0,0,0.42);
+        }
+        .num {
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: rgba(255,255,255,0.45);
+        }
+        .name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+        }
+        .open {
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+        }
+        .actions {
+            margin-top: 28px;
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+        button {
+            font-family: inherit;
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #fff;
+            background: #B34638;
+            border: none;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        button:hover { background: #C4543A; }
+        a.orig {
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            text-decoration: none;
+        }
+        a.orig:hover { color: #fff; }
+        .note {
+            margin-top: 22px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.38);
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>C·O·V·A</h1>
+        <p class="lede">Five treatments of the background strip. Each opens as its own page so you can tab between them on the same lake.</p>
+        <ol>
+            <li><a class="study" href="strip-01-edge-falloff.html" target="_blank" rel="noopener">
+                <span class="num">01</span><span class="name">Edge falloff</span><span class="open">New tab</span>
+            </a></li>
+            <li><a class="study" href="strip-02-ground-glass.html" target="_blank" rel="noopener">
+                <span class="num">02</span><span class="name">Ground glass</span><span class="open">New tab</span>
+            </a></li>
+            <li><a class="study" href="strip-03-variable-halftone.html" target="_blank" rel="noopener">
+                <span class="num">03</span><span class="name">Variable halftone</span><span class="open">New tab</span>
+            </a></li>
+            <li><a class="study" href="strip-04-smoked-band.html" target="_blank" rel="noopener">
+                <span class="num">04</span><span class="name">Smoked band</span><span class="open">New tab</span>
+            </a></li>
+            <li><a class="study" href="strip-05-register-marks.html" target="_blank" rel="noopener">
+                <span class="num">05</span><span class="name">Register marks</span><span class="open">New tab</span>
+            </a></li>
+        </ol>
+        <div class="actions">
+            <button type="button" id="open-all">Open all five tabs</button>
+            <a class="orig" href="concept01.html">Current dots</a>
+        </div>
+        <p class="note">Browsers may block the extra tabs until you allow pop-ups for localhost. Each study also has 1–5 links in the top-left.</p>
+    </main>
+    <script>
+        document.getElementById('open-all').addEventListener('click', function() {
+            [
+                'strip-01-edge-falloff.html',
+                'strip-02-ground-glass.html',
+                'strip-03-variable-halftone.html',
+                'strip-04-smoked-band.html',
+                'strip-05-register-marks.html'
+            ].forEach(function(href) {
+                window.open(href, '_blank');
+            });
+        });
+    </script>
+</body>
+</html>

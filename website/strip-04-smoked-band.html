@@ -1,0 +1,2201 @@
+<!--  C  ·  O  ·  V  ·  ∧  -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C·O·V·A • Strip 04 Smoked band</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&amp;family=Inter:wght@200;300;400;500&amp;display=swap');
+
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+
+        body.is-loading {
+            background-color: #fff;
+        }
+
+        .preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+            pointer-events: all;
+        }
+
+        .preloader__gif {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .preloader.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .page-bg {
+            position: relative;
+            background-image: url('https://cova.ca/images/concept_bg.jpg');
+            background-size: cover;
+            background-position: center 30%;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-bg.is-visible {
+            opacity: 1;
+        }
+
+        .site-logo {
+            --logo-width: calc(418px * 0.715);
+            display: flex;
+            justify-content: center;
+            opacity: 0;
+            filter: blur(8px) brightness(0.75);
+        }
+
+        .site-logo__svg {
+            display: block;
+            width: var(--logo-width, 418px);
+            height: auto;
+            max-width: 100%;
+        }
+
+        .site-logo.is-revealed {
+            animation: contentLensLoad 1s linear forwards;
+        }
+
+        .site-logo.is-revealed.is-settled {
+            filter: none;
+        }
+
+        .page-content {
+            opacity: 0;
+            filter: blur(8px) brightness(0.75);
+        }
+
+        .page-content.is-revealed {
+            animation: contentLensLoad 1s linear forwards;
+        }
+
+        .page-content.is-revealed.is-settled {
+            filter: none;
+        }
+
+        @keyframes contentLensLoad {
+            from { opacity: 0; filter: blur(8px) brightness(0.75); }
+            to { opacity: 1; filter: blur(0) brightness(1); }
+        }
+
+        .page-shell {
+            width: 100%;
+            margin-top: 0;
+            transform: none;
+        }
+
+        .strip-block {
+            position: relative;
+            margin-top: 100px;
+        }
+
+        .strip-nav-cluster {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 26px;
+            position: relative;
+            z-index: 0;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            padding: 0 20px;
+        }
+
+        .filter-tabs button {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.45);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.125rem;
+            font-weight: 300;
+            text-transform: none;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+
+        .filter-tabs__label {
+            display: inline-block;
+            letter-spacing: 0.24em;
+            margin-right: -0.24em;
+        }
+
+        .filter-tabs button:hover {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .filter-tabs button.is-active {
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .filter-tabs button.is-active .filter-tabs__label {
+            position: relative;
+        }
+
+        .filter-tabs button.is-active .filter-tabs__label::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0.24em;
+            bottom: -6px;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .overlay-strip {
+            --strip-padding: 78.5px;
+            --caption-font-size: 10px;
+            --title-font-size: 1rem;
+            --title-bar-color: #B34638;
+            position: relative;
+            padding: var(--strip-padding) 0;
+            overflow: visible;
+        }
+
+        .overlay-strip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: linear-gradient(to right, #95a9b2, #000 48%, #2d2026);
+            mix-blend-mode: color-burn;
+            opacity: 0.72;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #fff 14%, #fff 86%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #fff 14%, #fff 86%, transparent 100%);
+        }
+
+        .strip-compare-nav {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            z-index: 60;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px;
+            max-width: 48vw;
+        }
+        .strip-compare-tag {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.42);
+            margin-right: 2px;
+        }
+        .strip-compare-nav a {
+            font-size: 10px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.38);
+            text-decoration: none;
+        }
+        .strip-compare-nav a:hover { color: rgba(255,255,255,0.85); }
+        .strip-compare-nav a.is-current { color: #fff; }
+
+        .portfolio-grid {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            min-height: 324px;
+            overflow: visible;
+        }
+
+        .portfolio-set {
+            display: none;
+            justify-content: space-evenly;
+            align-items: center;
+            width: 100%;
+            overflow: visible;
+        }
+
+        .portfolio-set.is-active {
+            display: flex;
+        }
+
+        @media (max-width: 1100px) {
+            .overlay-strip {
+                --strip-padding: 28px;
+            }
+
+            .portfolio-set.is-active {
+                flex-direction: column;
+                align-items: center;
+                gap: 24px;
+            }
+        }
+
+        .portfolio-block {
+            width: 324px;
+            height: 324px;
+            flex: 0 0 324px;
+            position: relative;
+            z-index: 1;
+            overflow: visible;
+            transition: transform 0.15s ease, border-color 0.2s ease, border-width 0.2s ease, background-color 0.2s ease;
+            border: 1px solid transparent;
+            background-color: transparent;
+        }
+
+        .portfolio-block.is-capturing {
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background-color: transparent;
+        }
+
+        .portfolio-block.is-captured {
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background-color: transparent;
+        }
+
+        .portfolio-block.is-capturing .portfolio-block-media {
+            opacity: 0;
+        }
+
+        .portfolio-block.is-capturing .portfolio-block-caption {
+            opacity: 0 !important;
+            transform: translateY(8px);
+            animation: none;
+        }
+
+        .portfolio-block.is-captured .portfolio-block-caption {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .is-capture-sequence .portfolio-block.is-captured .portfolio-block-caption {
+            opacity: 0;
+            animation: captionShutterOnce 0.22s ease 0.5s forwards;
+        }
+
+        @keyframes captionShutterOnce {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .is-capture-sequence .portfolio-block.is-captured .portfolio-block-media {
+            animation: mediaShutter 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes mediaShutter {
+            0% { opacity: 0; transform: scale(1.07); filter: brightness(2.2); }
+            18% { opacity: 1; transform: scale(1.02); filter: brightness(1.5); }
+            100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+        }
+
+        .is-capture-sequence .portfolio-block.is-captured::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background: #fff;
+            animation: shutterFlash 0.38s ease forwards;
+        }
+
+        @keyframes shutterFlash {
+            0% { opacity: 0.72; }
+            100% { opacity: 0; }
+        }
+
+        .portfolio-block::before {
+            content: '';
+            position: absolute;
+            inset: calc(-1 * var(--strip-padding, 78.5px)) calc(-1 * var(--half-gap, 0px));
+            padding: var(--strip-padding, 78.5px) var(--half-gap, 0px);
+            box-sizing: border-box;
+            background-color: #000;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 0;
+            -webkit-mask:
+                linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask:
+                linear-gradient(#fff 0 0) content-box,
+                linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+        }
+
+        .portfolio-block-media {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background-size: cover;
+            background-position: center;
+            opacity: 1;
+            overflow: hidden;
+            will-change: opacity, transform, filter, clip-path;
+        }
+
+        .portfolio-block-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            pointer-events: none;
+        }
+
+        .portfolio-block-media--slideshow {
+            background-color: #000;
+        }
+
+        .portfolio-slideshow__slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            opacity: 0;
+            transition: opacity 0.65s ease-in-out;
+            pointer-events: none;
+        }
+
+        .portfolio-slideshow__slide.is-active {
+            opacity: 1;
+        }
+
+        .portfolio-block-media--layouts .portfolio-slideshow__slide {
+            object-fit: cover;
+            object-position: center center;
+        }
+
+        .portfolio-block-media--mosaic {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 2px;
+            background: #000;
+        }
+
+        .portfolio-block-media--mosaic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .portfolio-slideshow__slide {
+                transition: none;
+            }
+
+            .portfolio-slideshow__slide.is-active {
+                opacity: 1;
+            }
+        }
+
+        .portfolio-block-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 0 0.625rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+            z-index: 3;
+        }
+
+        .portfolio-block-title {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--title-bar-color);
+            color: #fff;
+            font-size: var(--title-font-size);
+            font-weight: 500;
+            letter-spacing: -0.025em;
+            line-height: 1;
+            padding: 5px 12px 7px;
+            white-space: nowrap;
+            text-transform: capitalize;
+        }
+
+        .portfolio-block-title--literal {
+            text-transform: none;
+        }
+
+        .portfolio-block-tags {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-sizing: border-box;
+            height: 21px;
+            padding: 8px 8px 6px;
+            background: var(--title-bar-color);
+            font-size: var(--caption-font-size);
+            line-height: 7px;
+        }
+
+        .portfolio-block-tag {
+            display: flex;
+            align-items: flex-end;
+            height: 7px;
+            font-size: inherit;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            line-height: 7px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+
+        .portfolio-block-tag-sep {
+            display: flex;
+            align-items: flex-end;
+            height: 7px;
+            color: #fff;
+            font-size: inherit;
+            line-height: 7px;
+        }
+
+        .portfolio-block:hover {
+            transform: translateY(-2px);
+            z-index: 2;
+        }
+
+        .portfolio-block:hover::before {
+            opacity: 0.5;
+        }
+
+        .portfolio-block:nth-child(1):hover::before {
+            mix-blend-mode: multiply;
+        }
+
+        .portfolio-block:nth-child(2):hover::before {
+            mix-blend-mode: color-burn;
+        }
+
+        .portfolio-block:nth-child(3):hover::before {
+            mix-blend-mode: overlay;
+        }
+
+        .corner-bracket {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border: 1px solid #fff;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Outside corner brackets */
+        .corner-bracket-tl { top: -9px; left: -9px; border-right: none; border-bottom: none; }
+        .corner-bracket-tr { top: -9px; right: -9px; border-left: none; border-bottom: none; }
+        .corner-bracket-bl { bottom: -9px; left: -9px; border-right: none; border-top: none; }
+        .corner-bracket-br { bottom: -9px; right: -9px; border-left: none; border-top: none; }
+
+        #modal {
+            background: rgba(0, 0, 0, 0.4);
+            align-items: flex-start;
+        }
+
+        .modal {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: min(620px, calc(100vw - 3rem), var(--modal-max-size, calc(100vh - 3rem)));
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+            animation: modalPop 0.2s ease-out forwards;
+        }
+
+        .modal__close {
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 0;
+            cursor: pointer;
+            line-height: 1;
+            transition: background 0.2s ease;
+        }
+
+        .modal__close:hover {
+            background: rgba(0, 0, 0, 1);
+        }
+
+        .modal__close--icon {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: 2;
+            width: 2rem;
+            height: 2rem;
+            box-sizing: border-box;
+            font-size: 1.35rem;
+            font-weight: 300;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding: 0 0 3px;
+            border-top: none;
+            border-right: none;
+        }
+
+        .modal__body {
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+            padding: 2rem;
+            padding-top: 2.5rem;
+            padding-right: 2.75rem;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .modal--has-hero .modal__body,
+        .modal__body:has(> .modal__content:only-child) {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .modal__hero {
+            position: relative;
+            flex: 1.25;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .modal__hero-media {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .modal__hero--site-top {
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: #f2f2f2;
+        }
+
+        .modal__hero-media--site-top {
+            width: 93%;
+            height: auto;
+            max-width: 100%;
+            display: block;
+            object-fit: contain;
+            object-position: top center;
+        }
+
+        .modal__hero-collage {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 3px;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .modal__hero-collage--flip {
+            grid-template-columns: 1fr 1.35fr;
+        }
+
+        .modal__hero-collage__item {
+            width: 100%;
+            height: 100%;
+            display: block;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .modal__hero-collage__item--cards {
+            grid-row: 1 / -1;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .modal__hero-collage__item--cards-end {
+            grid-column: 2;
+            grid-row: 1 / -1;
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        .modal__hero-collage__item--thumb {
+            object-fit: contain;
+            background: #000;
+        }
+
+        .modal__hero-collage__item--thumb-light {
+            object-fit: contain;
+            background: #fff;
+        }
+
+        .modal__hero-collage__item--cover-top {
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        .modal__content {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            padding: 1rem 1.25rem 1.125rem;
+            padding-right: 2rem;
+        }
+
+        .modal__content .modal__title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }
+
+        .modal__content .modal__subtitle {
+            font-size: 0.8125rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 0.125rem;
+        }
+
+        .modal__content .modal__tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.875rem 0 0.875rem;
+        }
+
+        .modal__content .modal__tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            min-height: 16px;
+            padding: 2px 0.5rem 1px;
+            font-size: calc((0.6875rem - 5px) * 1.5625);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: #B34638;
+            border: none;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .modal__content .modal__description {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.45;
+            font-size: 0.8125rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0;
+            padding: 0;
+            background: none;
+        }
+
+        .modal__content .modal__description + .modal__description {
+            margin-top: 0.75rem;
+        }
+
+        .modal__content .modal__link {
+            display: inline-block;
+            margin-top: 0.75rem;
+            font-size: 0.8125rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        .modal__content .modal__link:hover {
+            color: #fff;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .contact-widget {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 40;
+            display: grid;
+            grid-template-columns: auto auto;
+            grid-template-rows: auto auto;
+            column-gap: 10px;
+            row-gap: 10px;
+            justify-items: end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .contact-widget.is-revealed {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .contact-widget__avatar-stack {
+            position: relative;
+            grid-column: 2;
+            grid-row: 1;
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        .contact-widget__linkedin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            grid-column: 2;
+            grid-row: 2;
+            justify-self: center;
+            width: 24.75px;
+            height: 24.75px;
+            color: #fff;
+            opacity: 0.9;
+            transition: opacity 0.2s ease;
+        }
+
+        .contact-widget__linkedin:hover,
+        .contact-widget__linkedin:focus-visible {
+            opacity: 1;
+            outline: none;
+        }
+
+        .contact-widget__linkedin svg {
+            display: block;
+            width: 24.75px;
+            height: 24.75px;
+        }
+
+        .contact-widget__label {
+            position: absolute;
+            right: calc(100% + 13px);
+            top: 50%;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: var(--caption-font-size, 10px);
+            font-weight: 200;
+            letter-spacing: 0.5px;
+            line-height: 1;
+            color: #fff;
+            opacity: 0.9;
+            white-space: nowrap;
+            transform: translateY(-50%);
+            cursor: pointer;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .contact-widget__label:hover,
+        .contact-widget__label:focus-visible {
+            opacity: 1;
+            outline: none;
+        }
+
+        .contact-widget__label-text {
+            text-transform: uppercase;
+            transform: translateY(1px);
+        }
+
+        .contact-widget__label-arrow {
+            display: block;
+            width: 5px;
+            height: 5px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            border-right: 1px solid currentColor;
+            border-bottom: 1px solid currentColor;
+            transform: rotate(-45deg);
+        }
+
+        .contact-widget.is-open .contact-widget__label,
+        .contact-widget__thanks.is-visible ~ .contact-widget__label {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .contact-widget__thanks {
+            position: absolute;
+            right: calc(100% + 14px);
+            top: 50%;
+            transform: translateY(-50%) scale(0.94);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .contact-widget__thanks.is-visible {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .contact-widget__thanks-frame {
+            position: relative;
+        }
+
+        .contact-widget__thanks-box {
+            box-sizing: border-box;
+            min-width: 168px;
+            min-height: 72px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            text-align: center;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: none;
+            line-height: 1.2;
+            white-space: nowrap;
+            transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        .contact-widget__thanks.is-error .contact-widget__thanks-frame .corner-bracket {
+            display: none;
+        }
+
+        .contact-widget__thanks.is-error .contact-widget__thanks-box {
+            position: relative;
+            min-width: 0;
+            min-height: 0;
+            width: auto;
+            padding: 5px 9px;
+            border: none;
+            border-radius: 3px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            line-height: 1.3;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .contact-widget__thanks.is-error .contact-widget__thanks-box::after {
+            content: '';
+            position: absolute;
+            right: -5px;
+            top: 50%;
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 6px solid #dc2626;
+            transform: translateY(-50%);
+        }
+
+        .contact-widget__thanks-frame .corner-bracket {
+            width: 9px;
+            height: 9px;
+        }
+
+        .contact-widget__thanks-frame .corner-bracket-tl { top: -7px; left: -7px; }
+        .contact-widget__thanks-frame .corner-bracket-tr { top: -7px; right: -7px; }
+        .contact-widget__thanks-frame .corner-bracket-bl { bottom: -7px; left: -7px; }
+        .contact-widget__thanks-frame .corner-bracket-br { bottom: -7px; right: -7px; }
+
+        .contact-widget__trigger {
+            position: relative;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            border: 2px solid #B34638;
+            border-radius: 50%;
+            background: #111;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .contact-widget__trigger:hover,
+        .contact-widget.is-open .contact-widget__trigger {
+            border-color: #C4543A;
+            box-shadow: 0 0 0 1px rgba(179, 70, 56, 0.45);
+        }
+
+        .contact-widget__photo {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 0% 42%;
+            transform: scale(1.16) translate(calc(-30% + 8px), 2px);
+            transform-origin: left center;
+        }
+
+        .contact-widget__panel {
+            display: flex;
+            align-items: stretch;
+            grid-column: 1;
+            grid-row: 1;
+            align-self: center;
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+            transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+
+        .contact-widget.is-open .contact-widget__panel {
+            max-width: min(450px, calc(100vw - 110px));
+            opacity: 1;
+            pointer-events: auto;
+            overflow: visible;
+        }
+
+        .contact-widget__frame {
+            position: relative;
+            display: block;
+            min-width: 390px;
+            padding: 0;
+            overflow: visible;
+        }
+
+        .contact-widget__form .corner-bracket {
+            width: 9px;
+            height: 9px;
+        }
+
+        .contact-widget__form .corner-bracket-tl { top: -7px; left: -7px; }
+        .contact-widget__form .corner-bracket-tr { top: -7px; right: -7px; }
+        .contact-widget__form .corner-bracket-bl { bottom: -7px; left: -7px; }
+        .contact-widget__form .corner-bracket-br { bottom: -7px; right: -7px; }
+
+        .contact-widget__form {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            min-width: 0;
+            width: 100%;
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .contact-widget__fields-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 148px;
+            flex-shrink: 0;
+        }
+
+        .contact-widget__fields-left .contact-widget__field {
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            text-transform: none;
+        }
+
+        .contact-widget__field {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            -webkit-text-fill-color: #fff;
+            caret-color: #fff;
+            color-scheme: dark;
+            font-family: inherit;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            padding: 7px 8px;
+            line-height: 1.2;
+            outline: none;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .contact-widget__field::placeholder {
+            color: #fff;
+            -webkit-text-fill-color: #fff;
+            opacity: 1;
+        }
+
+        .contact-widget__field:focus,
+        .contact-widget__field:not(:placeholder-shown) {
+            border-color: rgba(255, 255, 255, 0.38);
+            background: rgba(0, 0, 0, 0.6);
+            color: #fff;
+            -webkit-text-fill-color: #fff;
+        }
+
+        .contact-widget__field:-webkit-autofill,
+        .contact-widget__field:-webkit-autofill:hover,
+        .contact-widget__field:-webkit-autofill:focus,
+        .contact-widget__field:-webkit-autofill:active {
+            -webkit-text-fill-color: #fff !important;
+            caret-color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.6) inset !important;
+            box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.6) inset !important;
+            transition: background-color 99999s ease-out 0s, color 99999s ease-out 0s;
+        }
+
+        .contact-widget__field:-webkit-autofill:focus {
+            border-color: rgba(255, 255, 255, 0.38);
+        }
+
+        .contact-widget__honeypot {
+            position: absolute;
+            left: -10000px;
+            top: auto;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .contact-widget__message-wrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+            align-self: stretch;
+        }
+
+        .contact-widget__field--message {
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+            resize: none;
+            text-transform: none;
+            letter-spacing: 0.04em;
+            font-size: 11px;
+            padding: 7px 10px 24px;
+        }
+
+        .contact-widget__send-btn {
+            position: absolute;
+            right: 4px;
+            bottom: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            margin: 0;
+            min-height: 18px;
+            padding: 0 9px;
+            border: 1px solid #6b2419;
+            border-radius: 0;
+            background: var(--title-bar-color, #B34638);
+            color: #fff;
+            font-family: inherit;
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            line-height: 1;
+            text-transform: uppercase;
+            transform: translateY(1px);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .contact-widget__send-btn:hover,
+        .contact-widget__send-btn:focus-visible {
+            background: #9d3c30;
+            border-color: #541a12;
+            outline: none;
+        }
+
+        .contact-widget__send-btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .page-copyright {
+            position: fixed;
+            bottom: 22px;
+            left: 22px;
+            z-index: 40;
+            font-size: var(--caption-font-size, 10px);
+            font-weight: 200;
+            letter-spacing: 0.5px;
+            line-height: 1;
+            color: #fff;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .page-copyright.is-revealed {
+            opacity: 0.9;
+            pointer-events: auto;
+        }
+
+        .page-copyright__text {
+            text-transform: uppercase;
+            transform: translateY(1px);
+        }
+
+        @media (max-width: 640px) {
+            .page-shell {
+                margin-top: 150px;
+                transform: none;
+            }
+
+            .strip-block {
+                margin-top: 72px;
+            }
+
+            .overlay-strip {
+                --strip-padding: 14px;
+            }
+
+            .portfolio-set.is-active {
+                gap: 32px;
+            }
+
+            .portfolio-block {
+                width: min(324px, calc(100vw - 40px));
+                height: min(324px, calc(100vw - 40px));
+                flex: 0 0 auto;
+            }
+
+            .page-bg {
+                background-attachment: scroll;
+                background-position: center 38%;
+                box-sizing: border-box;
+            }
+
+            .page-copyright {
+                position: absolute;
+                bottom: 14px;
+                left: 10px;
+                font-size: 9px;
+                letter-spacing: 0.4px;
+            }
+
+            .contact-widget {
+                position: absolute;
+                top: 14px;
+                bottom: auto;
+                right: 10px;
+                left: auto;
+                column-gap: 6px;
+                row-gap: 6px;
+            }
+
+            .contact-widget__label {
+                right: calc(100% + 11px);
+                gap: 4px;
+                font-size: 9px;
+                letter-spacing: 0.4px;
+            }
+
+            .contact-widget__label-arrow {
+                width: 4px;
+                height: 4px;
+                margin-top: 1.5px;
+            }
+
+            .contact-widget.is-open .contact-widget__panel {
+                max-width: calc(100vw - 72px);
+            }
+
+            .contact-widget__frame {
+                min-width: calc(100vw - 72px);
+                width: calc(100vw - 72px);
+            }
+
+            .contact-widget__form {
+                flex-direction: row;
+                gap: 5px;
+                min-height: 60px;
+            }
+
+            .contact-widget__fields-left {
+                flex: 1 1 0;
+                width: auto;
+                min-width: 0;
+                gap: 5px;
+                align-self: stretch;
+            }
+
+            .contact-widget__fields-left .contact-widget__field {
+                flex: 1;
+                min-height: 0;
+                font-size: calc(9px + 0.17em);
+            }
+
+            .contact-widget__message-wrap {
+                flex: 0 0 calc(34% + 20px);
+                width: calc(34% + 20px);
+                max-width: calc(34% + 20px);
+                align-self: stretch;
+            }
+
+            .contact-widget__field {
+                padding: 6px 5px;
+                font-size: 8px;
+                background: rgba(0, 0, 0, 0.6);
+            }
+
+            .contact-widget__field:focus,
+            .contact-widget__field:not(:placeholder-shown) {
+                background: rgba(0, 0, 0, 0.6);
+            }
+
+            .contact-widget__field:-webkit-autofill,
+            .contact-widget__field:-webkit-autofill:hover,
+            .contact-widget__field:-webkit-autofill:focus,
+            .contact-widget__field:-webkit-autofill:active {
+                -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.6) inset !important;
+                box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0.6) inset !important;
+            }
+
+            .contact-widget__field--message {
+                flex: 1;
+                height: 100%;
+                min-height: 60px;
+                font-size: calc(9px + 0.17em);
+                padding: 6px 6px 17px;
+            }
+
+            .contact-widget__send-btn {
+                font-size: 7px;
+                letter-spacing: 0.08em;
+                min-height: 16px;
+                padding: 0 7px;
+                right: 3px;
+                bottom: 3px;
+            }
+
+            .contact-widget__thanks {
+                right: calc(100% + 10px);
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%) scale(0.94);
+            }
+
+            .contact-widget__thanks.is-visible {
+                transform: translateY(-50%) scale(1);
+            }
+
+            .contact-widget__thanks:not(.is-error) .contact-widget__thanks-box {
+                background: rgba(0, 0, 0, 0.6);
+                border-color: rgba(255, 255, 255, 0.35);
+            }
+
+            .contact-widget__thanks.is-error .contact-widget__thanks-box::after {
+                right: -5px;
+                top: 50%;
+                bottom: auto;
+                border-top: 5px solid transparent;
+                border-bottom: 5px solid transparent;
+                border-left: 6px solid #dc2626;
+                border-right: none;
+                transform: translateY(-50%);
+            }
+        }
+    </style>
+</head>
+<body class="is-loading bg-zinc-950 text-white overflow-x-hidden">
+    <nav class="strip-compare-nav" aria-label="Strip studies">
+        <span class="strip-compare-tag">04 smoked band</span>
+        <a href="strip-01-edge-falloff.html">1</a>
+        <a href="strip-02-ground-glass.html">2</a>
+        <a href="strip-03-variable-halftone.html">3</a>
+        <a class="is-current" href="strip-04-smoked-band.html">4</a>
+        <a href="strip-05-register-marks.html">5</a>
+        <a href="strip-compare.html">all</a>
+        <a href="concept01.html">orig</a>
+    </nav>
+    <div id="preloader" class="preloader" aria-hidden="true">
+        <img src="https://www.cova.ca/images/pre-loaders/64/Preloader_8.gif" alt="" class="preloader__gif" width="64" height="64">
+    </div>
+
+    <div class="page-bg min-h-screen w-full flex items-center justify-center">
+
+        <aside class="contact-widget" id="contact-widget" aria-label="Contact">
+            <div class="contact-widget__avatar-stack">
+                <div class="contact-widget__thanks" id="contact-thanks" role="status" aria-live="polite" hidden>
+                    <div class="contact-widget__thanks-frame">
+                        <div class="contact-widget__thanks-box" id="contact-thanks-text">Thank you.</div>
+                        <div class="corner-bracket corner-bracket-tl"></div>
+                        <div class="corner-bracket corner-bracket-tr"></div>
+                        <div class="corner-bracket corner-bracket-bl"></div>
+                        <div class="corner-bracket corner-bracket-br"></div>
+                    </div>
+                </div>
+                <button type="button" class="contact-widget__label" id="contact-label" aria-expanded="false" aria-controls="contact-panel">
+                    <span class="contact-widget__label-text">Contact Me</span>
+                    <span class="contact-widget__label-arrow" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="contact-widget__trigger" id="contact-trigger" aria-expanded="false" aria-controls="contact-panel" aria-label="Open contact form">
+                    <img class="contact-widget__photo" src="images/contact/IMG_4260.jpg" alt="" width="48" height="48">
+                </button>
+            </div>
+            <a class="contact-widget__linkedin" href="https://www.linkedin.com/in/matthew-jones-64680b131" target="_blank" rel="noopener noreferrer" aria-label="COVA on LinkedIn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                </svg>
+            </a>
+            <div class="contact-widget__panel" id="contact-panel" aria-hidden="true">
+                <div class="contact-widget__frame">
+                    <form class="contact-widget__form" id="contact-form" action="api/contact.php" method="post" novalidate>
+                        <label class="contact-widget__honeypot" aria-hidden="true">
+                            Company
+                            <input type="text" name="company" tabindex="-1" autocomplete="off">
+                        </label>
+                        <div class="contact-widget__fields-left">
+                            <input class="contact-widget__field" type="text" name="name" placeholder="Name" autocomplete="name" required>
+                            <input class="contact-widget__field" type="email" name="email" placeholder="Email" autocomplete="email" required>
+                        </div>
+                        <div class="contact-widget__message-wrap">
+                            <textarea class="contact-widget__field contact-widget__field--message" id="contact-message" name="message" placeholder="Message" rows="1" required></textarea>
+                            <button type="button" class="contact-widget__send-btn">SEND</button>
+                        </div>
+                        <div class="corner-bracket corner-bracket-tl"></div>
+                        <div class="corner-bracket corner-bracket-tr"></div>
+                        <div class="corner-bracket corner-bracket-bl"></div>
+                        <div class="corner-bracket corner-bracket-br"></div>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <div class="page-shell w-full">
+
+            <div id="site-logo" class="site-logo">
+                <svg class="site-logo__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 421.7 105.6" role="img" aria-label="C·O·V·A Multimedia">
+                    <path fill="#fff" d="M5.8,97.5v-1h226.9v1H5.8Z"/>
+                    <g fill="#fff">
+                        <path d="M249.6,91.6h1.5v2c.5-.7,1-1.2,1.6-1.6.7-.4,1.5-.7,2.3-.7s1.1.1,1.6.3c.5.2.9.5,1.2.9.3.4.6.9.8,1.5.5-.9,1.1-1.6,1.8-2,.7-.5,1.5-.7,2.3-.7s1.5.2,2.1.6,1,.9,1.3,1.7c.3.7.4,1.8.4,3.2v6.2h-1.5v-6.2c0-1.2,0-2-.3-2.5s-.5-.8-.9-1.1c-.4-.3-.9-.4-1.5-.4s-1.3.2-1.9.6-1,1-1.3,1.7c-.3.7-.4,1.8-.4,3.5v4.4h-1.5v-5.8c0-1.4,0-2.3-.3-2.8s-.5-.9-.9-1.2c-.4-.3-.9-.4-1.5-.4s-1.3.2-1.9.6c-.6.4-1,1-1.3,1.6-.3.7-.4,1.7-.4,3.1v4.8h-1.5v-11.3Z"/>
+                        <path d="M275.7,91.6h1.5v5.3c0,1.3,0,2.2.2,2.7.2.7.6,1.2,1.2,1.6.6.4,1.3.6,2.1.6s1.5-.2,2.1-.6c.6-.4,1-.9,1.2-1.5.1-.4.2-1.4.2-2.8v-5.3h1.5v5.5c0,1.6-.2,2.7-.5,3.5-.4.8-.9,1.4-1.6,1.9-.7.4-1.6.7-2.7.7s-2-.2-2.8-.7c-.7-.4-1.3-1.1-1.7-1.9-.4-.8-.5-2-.5-3.6v-5.4Z"/>
+                        <path d="M295,87.2h1.5v15.7h-1.5v-15.7Z"/>
+                        <path d="M307.2,87.4h1.5v4.2h2.3v1.3h-2.3v10h-1.5v-10h-2v-1.3h2v-4.2Z"/>
+                        <path d="M320,86.9c.3,0,.6.1.8.4.2.2.4.5.4.9s-.1.6-.4.8c-.2.2-.5.4-.8.4s-.6-.1-.8-.4c-.2-.2-.4-.5-.4-.8s.1-.6.4-.9c.2-.2.5-.4.8-.4ZM319.3,91.6h1.5v11.3h-1.5v-11.3Z"/>
+                        <path d="M330.1,91.6h1.5v2c.5-.7,1-1.2,1.6-1.6.7-.4,1.5-.7,2.3-.7s1.1.1,1.6.3c.5.2.9.5,1.2.9.3.4.6.9.8,1.5.5-.9,1.1-1.6,1.8-2,.7-.5,1.5-.7,2.3-.7s1.5.2,2.1.6c.6.4,1,.9,1.3,1.7s.4,1.8.4,3.2v6.2h-1.5v-6.2c0-1.2,0-2-.3-2.5s-.5-.8-.9-1.1-.9-.4-1.5-.4-1.3.2-1.9.6-1,1-1.3,1.7-.4,1.8-.4,3.5v4.4h-1.5v-5.8c0-1.4,0-2.3-.3-2.8-.2-.5-.5-.9-.9-1.2-.4-.3-.9-.4-1.5-.4s-1.3.2-1.9.6c-.6.4-1,1-1.3,1.6-.3.7-.4,1.7-.4,3.1v4.8h-1.5v-11.3Z"/>
+                        <path d="M366,99.1l1.2.6c-.4.8-.9,1.4-1.4,1.9-.5.5-1.1.9-1.8,1.1-.7.3-1.4.4-2.2.4-1.8,0-3.3-.6-4.3-1.8s-1.6-2.6-1.6-4.1.4-2.7,1.3-3.8c1.1-1.4,2.6-2.1,4.5-2.1s3.5.7,4.6,2.2c.8,1,1.2,2.3,1.2,3.9h-10.2c0,1.3.4,2.4,1.3,3.2s1.8,1.3,3,1.3,1.1,0,1.7-.3c.5-.2,1-.5,1.4-.8.4-.3.8-.9,1.2-1.6ZM366,96.1c-.2-.8-.5-1.4-.8-1.9-.4-.5-.9-.8-1.5-1.1-.6-.3-1.3-.4-1.9-.4-1.1,0-2.1.4-2.9,1.1-.6.5-1,1.3-1.3,2.3h8.4Z"/>
+                        <path d="M388,87.2v15.7h-1.4v-1.9c-.6.7-1.3,1.3-2.1,1.7-.8.4-1.6.6-2.5.6-1.6,0-3-.6-4.1-1.7s-1.7-2.6-1.7-4.2.6-3,1.7-4.2c1.1-1.2,2.5-1.7,4.1-1.7s1.8.2,2.5.6c.8.4,1.4,1,2,1.8v-6.4h1.4ZM382.2,92.7c-.8,0-1.6.2-2.2.6-.7.4-1.2,1-1.6,1.7-.4.7-.6,1.5-.6,2.3s.2,1.6.6,2.3c.4.7,1,1.3,1.6,1.7.7.4,1.4.6,2.2.6s1.6-.2,2.3-.6,1.3-.9,1.6-1.6c.4-.7.6-1.5.6-2.3,0-1.3-.4-2.4-1.3-3.3-.9-.9-1.9-1.3-3.2-1.3Z"/>
+                        <path d="M398.2,86.9c.3,0,.6.1.8.4.2.2.4.5.4.9s-.1.6-.4.8c-.2.2-.5.4-.8.4s-.6-.1-.8-.4c-.2-.2-.4-.5-.4-.8s.1-.6.4-.9c.2-.2.5-.4.8-.4ZM397.5,91.6h1.5v11.3h-1.5v-11.3Z"/>
+                        <path d="M419.6,91.6v11.3h-1.4v-1.9c-.6.7-1.3,1.3-2.1,1.7-.8.4-1.6.6-2.5.6-1.6,0-3-.6-4.1-1.7s-1.7-2.6-1.7-4.2.6-3,1.7-4.2c1.1-1.2,2.5-1.7,4.1-1.7s1.8.2,2.5.6c.8.4,1.4,1,2,1.8v-2.1h1.4ZM413.8,92.7c-.8,0-1.6.2-2.2.6-.7.4-1.2,1-1.6,1.7-.4.7-.6,1.5-.6,2.3s.2,1.6.6,2.3c.4.7,1,1.3,1.6,1.7.7.4,1.4.6,2.2.6s1.6-.2,2.3-.6,1.3-.9,1.6-1.6c.4-.7.6-1.5.6-2.3,0-1.3-.4-2.4-1.3-3.3-.9-.9-1.9-1.3-3.2-1.3Z"/>
+                    </g>
+                    <path fill="#fff" d="M158,.5c10.1,0,18.6,3.4,25.5,10.2,6.8,6.8,10.3,15.1,10.3,25s-3.4,18.1-10.2,25c-6.8,6.8-15.1,10.2-25,10.2s-18.3-3.4-25.2-10.2c-6.8-6.8-10.3-15-10.3-24.7s1.6-12.4,4.7-17.9c3.1-5.5,7.4-9.8,12.7-12.9,5.4-3.1,11.2-4.7,17.5-4.7ZM158.3,7c-5,0-9.7,1.3-14.1,3.9s-7.9,6.1-10.4,10.4c-2.5,4.4-3.7,9.3-3.7,14.6,0,8,2.8,14.7,8.3,20.2,5.5,5.5,12.2,8.2,20,8.2s10-1.3,14.4-3.8,7.9-6,10.4-10.3,3.7-9.2,3.7-14.6-1.2-10.1-3.7-14.4-6-7.7-10.5-10.3c-4.5-2.6-9.3-3.9-14.3-3.9Z"/>
+                    <path fill="#fff" d="M248.8,2.2h7.3l22.2,51.8,22.6-51.8h7.3l-29.2,67h-1.5L248.8,2.2Z"/>
+                    <path fill="#fff" d="M388.8,2.2h1.5l29.2,67h-7.3l-22.6-51.8-22.2,51.8h-7.3L388.8,2.2Z"/>
+                    <circle fill="#fff" cx="332.6" cy="39.8" r="4.2"/>
+                    <circle fill="#fff" cx="221.3" cy="35.7" r="4.2"/>
+                    <circle fill="#fff" cx="94.6" cy="35.7" r="4.2"/>
+                    <path fill="#fff" d="M60.8,52.3c-2.3,3.4-5.3,6.1-9,8.2-4.4,2.5-9.2,3.8-14.4,3.8-7.8,0-14.4-2.7-20-8.2-5.5-5.5-8.3-12.2-8.3-20.2s1.2-10.3,3.7-14.6c2.5-4.4,6-7.9,10.4-10.4s9.1-3.9,14.1-3.9,9.8,1.3,14.3,3.9c3.9,2.3,7.1,5.2,9.5,8.7l5.4-4.2c-1.2-1.7-2.5-3.3-4.1-4.8C55.7,3.9,47.2.5,37,.5s-12.1,1.6-17.5,4.7c-5.4,3.1-9.6,7.4-12.7,12.9-3.1,5.5-4.7,11.5-4.7,17.9,0,9.7,3.4,17.9,10.3,24.7,6.8,6.8,15.2,10.2,25.2,10.2s18.1-3.4,25-10.2c1.3-1.4,2.5-2.8,3.6-4.2l-5.4-4Z"/>
+                </svg>
+            </div>
+
+            <div id="page-content" class="page-content w-full">
+            <div class="strip-block">
+                <div class="strip-nav-cluster">
+                    <nav class="filter-tabs" aria-label="Work sets">
+                        <button type="button" class="is-active" data-set="i" aria-label="Page I"><span class="filter-tabs__label">I</span></button>
+                        <button type="button" data-set="ii" aria-label="Page II"><span class="filter-tabs__label">II</span></button>
+                    </nav>
+
+                </div>
+
+                <div class="overlay-strip w-full">
+                    <div class="portfolio-grid" id="portfolio-grid">
+
+                        <div class="portfolio-set is-active" data-set="i">
+                            <div onclick="showProjectModal(0)" class="portfolio-block group relative cursor-pointer is-captured">
+                                <div class="portfolio-block-media">
+                                    <video class="portfolio-block-video" src="https://www.kootenaywaterfront.ca/wp-content/uploads/2025/12/hook-finalV4.webm" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+                                </div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title portfolio-block-title--literal">Kootenay Waterfront</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">WORDPRESS</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">DRONE</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">WEB DESIGN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div onclick="showProjectModal(2)" class="portfolio-block group relative cursor-pointer is-captured">
+                                <div class="portfolio-block-media" style="background-image: url('images/port/thermal/TS-thumb-sam-centre.jpg')"></div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title portfolio-block-title--literal">Thermal Systems</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">WORDPRESS</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">WEB DESIGN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div onclick="showProjectModal(1)" class="portfolio-block group relative cursor-pointer is-captured">
+                                <div class="portfolio-block-media portfolio-block-media--slideshow" data-slideshow-interval="6000">
+                                    <img class="portfolio-slideshow__slide" src="images/port/CK/CK-w.jpg" alt="">
+                                    <img class="portfolio-slideshow__slide" src="images/port/CK/CK-b.jpg" alt="">
+                                    <img class="portfolio-slideshow__slide" src="images/port/CK/CK-c.jpg" alt="">
+                                </div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title portfolio-block-title--literal">CK Software</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">BRAND</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">LOGO</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">WEB DESIGN</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="portfolio-set" data-set="ii">
+                            <div onclick="showProjectModal(3)" class="portfolio-block group relative cursor-pointer is-capturing">
+                                <div class="portfolio-block-media" style="background-image: url('https://picsum.photos/id/103/800/600')"></div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title">alpine listing</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">4K</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">TWILIGHT</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">LUXURY</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div onclick="showProjectModal(4)" class="portfolio-block group relative cursor-pointer is-captured">
+                                <div class="portfolio-block-media" style="background-image: url('https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=800&h=600&q=80')"></div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title portfolio-block-title--literal">Lakefront Estate</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">ORBIT</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">STILLS</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">MARKETING</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div onclick="showProjectModal(5)" class="portfolio-block group relative cursor-pointer is-capturing">
+                                <div class="portfolio-block-media" style="background-image: url('https://picsum.photos/id/1018/800/600')"></div>
+                                <div class="corner-bracket corner-bracket-tl"></div><div class="corner-bracket corner-bracket-tr"></div>
+                                <div class="corner-bracket corner-bracket-bl"></div><div class="corner-bracket corner-bracket-br"></div>
+                                <div class="portfolio-block-caption">
+                                    <div class="portfolio-block-title">kootenay ridges</div>
+                                    <div class="portfolio-block-tags">
+                                        <span class="portfolio-block-tag">TERRAIN</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">FOG</span><span class="portfolio-block-tag-sep" aria-hidden="true">·</span>
+                                        <span class="portfolio-block-tag">GOLDEN HOUR</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            </div>
+        </div>
+
+        <footer class="page-copyright" id="page-copyright">
+            <span class="page-copyright__text">© <span id="copyright-year"></span> COVA Multimedia</span>
+        </footer>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="modal" onclick="if (event.target.id === 'modal') hideModal()" class="hidden fixed inset-0 flex justify-center z-50 px-6 pb-6">
+        <div onclick="event.stopImmediatePropagation()" class="modal">
+            <button type="button" onclick="hideModal()" class="modal__close modal__close--icon" aria-label="Close">&times;</button>
+
+            <div class="modal__body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const projects = [
+            {
+                id: 0,
+                title: "Kootenay Waterfront",
+                subtitle: "Website & Drone Photography",
+                description: "A property marketing site built around custom drone footage, aerial hook film, stills, and a calm editorial layout that lets the landscape carry the story.",
+                tags: ["WordPress", "Drone", "Web design"],
+                details: "Hero webm reel shot and graded for the site’s opening sequence. Design and build integrated aerial assets with listing content for kootenaywaterfront.ca.",
+                url: "https://www.kootenaywaterfront.ca/",
+                headerImage: "https://www.kootenaywaterfront.ca/wp-content/uploads/2025/12/20250712_174547-scaled.webp"
+            },
+            {
+                id: 1,
+                title: "CK Software",
+                subtitle: "Identity, Web & UI",
+                description: [
+                    "Brand identity and web presence for CK Software: the logo, colour variants, and a clean site that carries the mark across touchpoints.",
+                    "CK Software has been a client on various design, web, and UI projects, from marketing sites to web application interfaces."
+                ],
+                tags: ["Brand", "Logo", "Web Design"],
+                headerCollage: [
+                    { src: "images/port/CK/CK-c.jpg", variant: "cards" },
+                    { src: "images/port/CK/CK-w.jpg", variant: "thumb-light" },
+                    { src: "images/port/CK/CK-b.jpg", variant: "thumb" }
+                ]
+            },
+            {
+                id: 2,
+                title: "Thermal Systems",
+                subtitle: "WordPress Page Layouts",
+                description: [
+                    "A multi-template WordPress build for a Western Canadian building envelope contractor: homepage, division landings, project indexes, and subsidiary brand pages.",
+                    "Thermal Systems specializes in building envelope, mechanical insulation, and daylighting for industrial and commercial projects across Western Canada."
+                ],
+                tags: ["WordPress", "Web design"],
+                details: "Layout system spanning home, commercial division, projects archive, and Midwest Group subsidiary pages, with consistent structure and distinct content zones for each section.",
+                url: "https://www.thermalsystems.ca",
+                headerCollage: [
+                    { src: "images/port/thermal/TS-thumb-home.jpg", variant: "cards-end" },
+                    { src: "images/port/thermal/TS-thumb-industrial-projects.jpg", variant: "cover-top" },
+                    { src: "images/port/thermal/TS-thumb-sam-centre.jpg", variant: "cover-top" }
+                ]
+            },
+            {
+                id: 3,
+                title: "Alpine Listing",
+                subtitle: "Twilight Aerial Campaign",
+                description: "Luxury mountain property marketing with twilight orbits, interior-to-exterior transitions, and graded stills for print and MLS.",
+                tags: ["Twilight Flight", "Luxury Listing", "4K Video", "Print Stills"],
+                details: "Hero imagery and a short cinematic reel for a high-elevation residence overlooking alpine lakes."
+            },
+            {
+                id: 4,
+                title: "Lakefront Estate",
+                subtitle: "Orbit & Marketing Package",
+                description: "Waterfront property coverage combining low-orbit video, dock-level perspectives, and lifestyle stills for broker marketing.",
+                tags: ["Orbit Paths", "Lifestyle Stills", "Broker Kit", "Social Cuts"],
+                details: "Delivered a cohesive set of aerial and ground assets for a summer listing push.",
+                headerImage: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1600&h=900&q=80"
+            },
+            {
+                id: 5,
+                title: "Kootenay Ridges",
+                subtitle: "Terrain & Atmosphere Study",
+                description: "Mood-forward aerial work emphasizing fog, ridgelines, and golden-hour light across the Kootenay region.",
+                tags: ["Golden Hour", "Terrain Mapping", "Atmosphere", "Fine Art Stills"],
+                details: "A personal and client-facing collection highlighting Western Canadian landscape character."
+            },
+            {
+                id: 6,
+                title: "Content Ops Tool",
+                subtitle: "Dashboard & Workflow UI",
+                description: "Internal operations dashboard for managing assets, approvals, and publishing with a calm, high-contrast interface.",
+                tags: ["Dashboard UI", "Workflow", "CMS Integration", "Role Views"],
+                details: "Designed and prototyped a tool for streamlining content review without visual clutter."
+            },
+            {
+                id: 7,
+                title: "Prototype Kit",
+                subtitle: "Figma → Code System",
+                description: "Reusable component library and documentation bridging design and front-end implementation.",
+                tags: ["Figma Library", "Components", "Tokens", "Handoff Docs"],
+                details: "Accelerates client projects with consistent patterns and clear build notes for developers."
+            },
+            {
+                id: 8,
+                title: "Annual Report",
+                subtitle: "Editorial Layout System",
+                description: "Long-form print layout with infographics, photography, and typographic hierarchy for an annual stakeholder report.",
+                tags: ["Editorial Layout", "Infographics", "Print Production", "Typography"],
+                details: "Full design through print-ready PDFs with production oversight."
+            },
+            {
+                id: 9,
+                title: "Packaging Line",
+                subtitle: "Retail Shelf System",
+                description: "Packaging architecture, dielines, and proofing for a boutique product line extending an existing brand system.",
+                tags: ["Dielines", "Proofing", "Retail", "Brand Extension"],
+                details: "Coordinated with print vendors on color, substrate, and shelf presence."
+            }
+        ];
+
+        let currentProject = null;
+
+        function buildModalHero(project) {
+            if (project.headerCollage && project.headerCollage.length) {
+                const flipped = project.headerCollage.some(function(entry) {
+                    return typeof entry !== 'string' && entry.variant === 'cards-end';
+                });
+                const items = project.headerCollage.map(function(entry) {
+                    const src = typeof entry === 'string' ? entry : entry.src;
+                    const variant = typeof entry === 'string' ? '' : (entry.variant || '');
+                    const variantClass = variant ? ' modal__hero-collage__item--' + variant : '';
+                    return `<img class="modal__hero-collage__item${variantClass}" src="${src}" alt="">`;
+                }).join('');
+                const layoutClass = flipped ? ' modal__hero-collage--flip' : '';
+                return `<div class="modal__hero modal__hero--collage"><div class="modal__hero-collage${layoutClass}">${items}</div></div>`;
+            }
+
+            if (!project.headerImage) return '';
+            const siteTop = project.headerImagePosition === 'top';
+            const heroClass = siteTop ? ' modal__hero--site-top' : '';
+            const mediaClass = siteTop ? ' modal__hero-media--site-top' : '';
+            return `<div class="modal__hero${heroClass}"><img class="modal__hero-media${mediaClass}" src="${project.headerImage}" alt=""></div>`;
+        }
+
+        function buildModalContent(project, compact) {
+            return `
+                <div class="modal__header">
+                    <div class="modal__title">${project.title}</div>
+                    <div class="modal__subtitle">${project.subtitle}</div>
+                </div>
+                ${[].concat(project.description).map(function(paragraph) {
+                    return `<p class="modal__description">${paragraph}</p>`;
+                }).join('')}
+                <div class="modal__tags">
+                    ${(project.tags || []).map(function(tag) { return `<span class="modal__tag">${tag}</span>`; }).join('')}
+                </div>
+                ${compact ? '' : `<div class="modal__details">${project.details}</div>`}
+                ${project.url ? `<a href="${project.url}" target="_blank" rel="noopener noreferrer" class="modal__link">Visit site →</a>` : ''}
+            `;
+        }
+
+        function positionModalBelowLogo() {
+            const modal = document.getElementById('modal');
+            const panel = modal.querySelector('.modal');
+            const logo = document.getElementById('site-logo');
+            if (!modal || !panel || !logo) return;
+
+            const gap = 20;
+            const paddingBottom = 24;
+            const logoBottom = logo.getBoundingClientRect().bottom;
+            const paddingTop = Math.round(logoBottom + gap);
+            const availableHeight = window.innerHeight - paddingTop - paddingBottom;
+            const maxSize = Math.min(620, window.innerWidth - 48, availableHeight);
+
+            modal.style.paddingTop = paddingTop + 'px';
+            panel.style.setProperty('--modal-max-size', Math.max(0, maxSize) + 'px');
+        }
+
+        function resetModalPosition() {
+            const modal = document.getElementById('modal');
+            const panel = modal.querySelector('.modal');
+            if (!modal || !panel) return;
+
+            modal.style.paddingTop = '';
+            panel.style.removeProperty('--modal-max-size');
+        }
+
+        function showProjectModal(id) {
+            const project = projects.find(function(p) { return p.id === id; });
+            if (!project) return;
+            currentProject = project;
+
+            const modal = document.getElementById('modal');
+            const panel = modal.querySelector('.modal');
+            const bodyEl = document.getElementById('modal-body');
+            const hasHero = !!(project.headerImage || (project.headerCollage && project.headerCollage.length));
+
+            panel.classList.toggle('modal--has-hero', hasHero);
+
+            bodyEl.innerHTML = buildModalHero(project) + `<div class="modal__content">${buildModalContent(project, true)}</div>`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            positionModalBelowLogo();
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('modal');
+            const panel = modal.querySelector('.modal');
+            const body = document.getElementById('modal-body');
+
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            panel.classList.remove('modal--has-hero');
+            resetModalPosition();
+            if (body.querySelector('#interactive-demo')) body.innerHTML = '';
+            else body.innerHTML = '';
+        }
+
+        function launchInteractiveDemo() {
+            const body = document.getElementById('modal-body');
+
+            body.innerHTML = `
+                <div id="interactive-demo">
+                    <div class="flex justify-between items-baseline mb-4">
+                        <span class="text-xs tracking-widest text-white/60">INTERACTIVE PROTOTYPE</span>
+                        <span class="text-[10px] px-2.5 py-px bg-white/10 text-white/70">CENTERED • ALIGNED</span>
+                    </div>
+
+                    <div class="bg-zinc-950 border border-white/10 p-4 mb-4 space-y-2">
+                        <button onclick="useDemoQuestion(this)" class="w-full text-left px-4 py-3 text-sm bg-white/5 hover:bg-white/10 border border-white/10">HOW DO I ALIGN THUMBNAILS WITH A DOTTED PATTERN?</button>
+                        <button onclick="useDemoQuestion(this)" class="w-full text-left px-4 py-3 text-sm bg-white/5 hover:bg-white/10 border border-white/10">HOW DO I CENTER CONTENT VERTICALLY?</button>
+                        <button onclick="useDemoQuestion(this)" class="w-full text-left px-4 py-3 text-sm bg-white/5 hover:bg-white/10 border border-white/10">WHAT MAKES A GOOD OVERLAID STRIP?</button>
+                    </div>
+
+                    <div class="flex bg-zinc-950 border border-white/10 px-4">
+                        <input id="demo-input" type="text" placeholder="ASK A QUESTION ABOUT THE DESIGN..." class="flex-1 bg-transparent text-sm py-3 focus:outline-none">
+                        <button onclick="sendDemoMessage()" class="px-4 text-white/70 hover:text-white">↑</button>
+                    </div>
+
+                    <div id="demo-response" class="hidden mt-4 text-sm bg-zinc-950 border border-white/10 p-4 text-white/80"></div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const input = document.getElementById('demo-input');
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function useDemoQuestion(el) {
+            const input = document.getElementById('demo-input');
+            if (input) {
+                input.value = el.textContent.trim();
+                input.focus();
+            }
+        }
+
+        function sendDemoMessage() {
+            const input = document.getElementById('demo-input');
+            const responseBox = document.getElementById('demo-response');
+            if (!input || !responseBox) return;
+
+            const val = input.value.trim();
+            if (!val) return;
+
+            let reply = "Thanks. A subtle dot pattern with full-white dots on a transparent strip lets the background photo show through while keeping the blocks clearly defined.";
+
+            const lower = val.toLowerCase();
+            if (lower.includes('align') || lower.includes('dotted') || lower.includes('pattern')) {
+                reply = "Use the same background-size on the container and make sure block dimensions and positioning are multiples of that size. The dots then line up perfectly at the edges.";
+            } else if (lower.includes('center') || lower.includes('vertically')) {
+                reply = "Wrap the content in a flex container with min-h-screen and use items-center justify-center. The strip then sits naturally in the vertical center of the viewport.";
+            } else if (lower.includes('strip') || lower.includes('overlaid')) {
+                reply = "A transparent or low-opacity dotted layer over a full-bleed photo creates depth. Keep the blocks solid and sharp so they stand out cleanly against the background.";
+            }
+
+            responseBox.innerHTML = `<div class="text-emerald-400 text-xs mb-1">RESPONSE</div>${reply}`;
+            responseBox.classList.remove('hidden');
+            input.value = '';
+        }
+
+        const PRELOAD_ASSETS = [
+            'https://www.cova.ca/images/pre-loaders/64/Preloader_8.gif',
+            'https://cova.ca/images/concept_bg.jpg',
+            'https://www.kootenaywaterfront.ca/wp-content/uploads/2025/12/hook-finalV4.webm',
+            'images/port/CK/CK-w.jpg',
+            'images/port/CK/CK-b.jpg',
+            'images/port/CK/CK-c.jpg',
+            'images/contact/IMG_4260.jpg',
+            'images/port/thermal/TS-thumb-sam-centre.jpg',
+            'images/port/thermal/TS-thumb-home.jpg',
+            'images/port/thermal/TS-thumb-industrial-projects.jpg'
+        ];
+
+        function preloadAsset(src, timeoutMs) {
+            return new Promise(function(resolve) {
+                var settled = false;
+                function finish() {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                }
+
+                window.setTimeout(finish, timeoutMs || 6000);
+
+                if (/\.(webm|mp4|ogg)(\?|$)/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.preload = 'metadata';
+                    video.onloadeddata = finish;
+                    video.onloadedmetadata = finish;
+                    video.oncanplay = finish;
+                    video.onerror = finish;
+                    video.src = src;
+                    return;
+                }
+
+                var img = new Image();
+                img.onload = finish;
+                img.onerror = finish;
+                img.src = src;
+            });
+        }
+
+        function whenPageReady() {
+            return new Promise(function(resolve) {
+                var settled = false;
+                function finish() {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                }
+
+                window.setTimeout(finish, 3000);
+
+                if (document.readyState === 'complete') {
+                    finish();
+                } else {
+                    window.addEventListener('load', finish, { once: true });
+                    document.addEventListener('DOMContentLoaded', finish, { once: true });
+                }
+            });
+        }
+
+        function startIntroSequence() {
+            const preloader = document.getElementById('preloader');
+            const pageBg = document.querySelector('.page-bg');
+            const siteLogo = document.getElementById('site-logo');
+            const pageContent = document.getElementById('page-content');
+
+            document.body.classList.remove('is-loading');
+            preloader.classList.add('is-hidden');
+            pageBg.classList.add('is-visible');
+
+            function settleBlurReveal(event) {
+                if (event.animationName === 'contentLensLoad') {
+                    event.currentTarget.classList.add('is-settled');
+                }
+            }
+
+            siteLogo.addEventListener('animationend', settleBlurReveal, { once: true });
+            pageContent.addEventListener('animationend', settleBlurReveal, { once: true });
+
+            setTimeout(function() {
+                siteLogo.classList.add('is-revealed');
+                pageContent.classList.add('is-revealed');
+                document.getElementById('contact-widget').classList.add('is-revealed');
+                document.getElementById('page-copyright').classList.add('is-revealed');
+                updateThumbnailHalfGap();
+            }, 1000);
+        }
+
+        function initContactWidget() {
+            var widget = document.getElementById('contact-widget');
+            var trigger = document.getElementById('contact-trigger');
+            var label = document.getElementById('contact-label');
+            var panel = document.getElementById('contact-panel');
+            var form = document.getElementById('contact-form');
+
+            var thanks = document.getElementById('contact-thanks');
+            var thanksText = document.getElementById('contact-thanks-text');
+            var thanksTimer = null;
+
+            if (!widget || !trigger || !panel) return;
+
+            function hideThanks() {
+                if (!thanks) return;
+                thanks.classList.remove('is-visible', 'is-error');
+                if (thanksTimer) {
+                    clearTimeout(thanksTimer);
+                    thanksTimer = null;
+                }
+                setTimeout(function() {
+                    if (!thanks.classList.contains('is-visible')) {
+                        thanks.hidden = true;
+                        if (thanksText) {
+                            thanksText.textContent = 'Thank you.';
+                        }
+                    }
+                }, 400);
+            }
+
+            function showFeedback(mode, message) {
+                if (!thanks) return;
+                if (thanksTimer) {
+                    clearTimeout(thanksTimer);
+                    thanksTimer = null;
+                }
+                thanks.classList.toggle('is-error', mode === 'error');
+                if (thanksText) {
+                    thanksText.textContent = mode === 'error'
+                        ? (message || 'unable to send.')
+                        : (message || 'Thank you.');
+                }
+                thanks.hidden = false;
+                requestAnimationFrame(function() {
+                    thanks.classList.add('is-visible');
+                });
+                thanksTimer = setTimeout(hideThanks, mode === 'error' ? 3200 : 4500);
+            }
+
+            function setOpen(isOpen) {
+                widget.classList.toggle('is-open', isOpen);
+                trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (label) label.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                trigger.setAttribute('aria-label', isOpen ? 'Close contact form' : 'Open contact form');
+
+                if (isOpen) {
+                    hideThanks();
+                    var firstField = form && form.querySelector('input, textarea');
+                    if (firstField) {
+                        setTimeout(function() { firstField.focus(); }, 420);
+                    }
+                }
+            }
+
+            function toggleOpen(event) {
+                event.stopPropagation();
+                setOpen(!widget.classList.contains('is-open'));
+            }
+
+            trigger.addEventListener('click', toggleOpen);
+            if (label) label.addEventListener('click', toggleOpen);
+
+            document.addEventListener('click', function(event) {
+                if (!widget.classList.contains('is-open')) return;
+                if (!widget.contains(event.target)) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && widget.classList.contains('is-open')) {
+                    setOpen(false);
+                    trigger.focus();
+                }
+            });
+
+            if (form) {
+                var contactEndpoint = 'api/contact.php';
+                var isSending = false;
+
+                function sendContactForm() {
+                    if (isSending || !form.reportValidity()) return;
+
+                    var formData = new FormData(form);
+                    var payload = {
+                        name: formData.get('name'),
+                        email: formData.get('email'),
+                        message: formData.get('message'),
+                        company: formData.get('company')
+                    };
+
+                    isSending = true;
+                    var sendBtn = form.querySelector('.contact-widget__send-btn');
+                    if (sendBtn) sendBtn.disabled = true;
+
+                    fetch(contactEndpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                    .then(function(response) {
+                        if (!response.ok) throw new Error('Contact send failed');
+                        return response.json();
+                    })
+                    .then(function(data) {
+                        if (!data || data.success !== true) {
+                            throw new Error('Contact send failed');
+                        }
+                        setOpen(false);
+                        form.reset();
+                        showFeedback('success', 'Thank you.');
+                    })
+                    .catch(function() {
+                        showFeedback('error', 'unable to send.');
+                    })
+                    .finally(function() {
+                        isSending = false;
+                        if (sendBtn) sendBtn.disabled = false;
+                    });
+                }
+
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                });
+
+                var sendBtn = form.querySelector('.contact-widget__send-btn');
+                if (sendBtn) {
+                    sendBtn.addEventListener('click', function() {
+                        sendContactForm();
+                    });
+                }
+            }
+        }
+
+        Promise.all(PRELOAD_ASSETS.map(function(src) {
+            return preloadAsset(src, /\.(webm|mp4|ogg)(\?|$)/i.test(src) ? 4000 : 6000);
+        }).concat([whenPageReady()]))
+            .then(startIntroSequence)
+            .catch(startIntroSequence);
+
+        var slideshowFadeMs = 650;
+
+        function initPortfolioSlideshows() {
+            document.querySelectorAll('.portfolio-block-media--slideshow').forEach(function(container) {
+                var slides = container.querySelectorAll('.portfolio-slideshow__slide');
+                if (!slides.length) return;
+
+                slides.forEach(function(slide, index) {
+                    slide.classList.toggle('is-active', index === 0);
+                });
+
+                if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                var intervalMs = parseInt(container.dataset.slideshowInterval, 10) || 6000;
+                var delayMs = parseInt(container.dataset.slideshowDelay, 10) || 0;
+                var current = 0;
+
+                function advanceSlide() {
+                    var next = (current + 1) % slides.length;
+                    slides[next].classList.add('is-active');
+                    slides[current].classList.remove('is-active');
+                    current = next;
+                }
+
+                setTimeout(function() {
+                    setInterval(advanceSlide, intervalMs);
+                }, delayMs);
+            });
+        }
+
+        function updateThumbnailHalfGap() {
+            const activeSet = document.querySelector('.portfolio-set.is-active');
+            if (!activeSet) return;
+
+            const blocks = activeSet.querySelectorAll('.portfolio-block');
+            if (blocks.length < 2) return;
+
+            const first = blocks[0].getBoundingClientRect();
+            const second = blocks[1].getBoundingClientRect();
+            const gap = second.left - first.right;
+
+            document.querySelector('.portfolio-grid').style.setProperty('--half-gap', gap > 0 ? `${gap / 2}px` : '0px');
+        }
+
+        var captureHoldMs = 500;
+        var captureStaggerMs = 130;
+
+        function runCaptureSequence(setEl) {
+            if (!setEl) return;
+
+            var grid = document.getElementById('portfolio-grid');
+            var blocks = setEl.querySelectorAll('.portfolio-block');
+
+            grid.classList.remove('is-capture-sequence');
+            void grid.offsetWidth;
+            grid.classList.add('is-capture-sequence');
+
+            blocks.forEach(function(block) {
+                block.classList.remove('is-captured');
+                block.classList.add('is-capturing');
+            });
+
+            blocks.forEach(function(block, index) {
+                setTimeout(function() {
+                    block.classList.add('is-captured');
+                    block.classList.remove('is-capturing');
+                }, captureHoldMs + index * captureStaggerMs);
+            });
+
+            var sequenceEnd = captureHoldMs + (blocks.length - 1) * captureStaggerMs + 750;
+            setTimeout(function() {
+                grid.classList.remove('is-capture-sequence');
+            }, sequenceEnd);
+        }
+
+        function switchPortfolioSet(setName) {
+            document.querySelectorAll('.filter-tabs button').forEach(function(btn) {
+                btn.classList.toggle('is-active', btn.dataset.set === setName);
+            });
+            document.querySelectorAll('.portfolio-set').forEach(function(group) {
+                group.classList.toggle('is-active', group.dataset.set === setName);
+            });
+
+            var activeSet = document.querySelector('.portfolio-set.is-active');
+            updateThumbnailHalfGap();
+            runCaptureSequence(activeSet);
+        }
+
+        document.querySelectorAll('.filter-tabs button').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                switchPortfolioSet(btn.dataset.set);
+            });
+        });
+
+        initPortfolioSlideshows();
+        initContactWidget();
+
+        var copyrightYear = document.getElementById('copyright-year');
+        if (copyrightYear) {
+            copyrightYear.textContent = new Date().getFullYear();
+        }
+        window.addEventListener('resize', function() {
+            updateThumbnailHalfGap();
+            const modal = document.getElementById('modal');
+            if (modal && !modal.classList.contains('hidden')) positionModalBelowLogo();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('modal');
+                if (!modal.classList.contains('hidden')) hideModal();
+            }
+            if (e.key === 'Enter') {
+                const input = document.getElementById('demo-input');
+                if (input && document.activeElement === input) {
+                    e.preventDefault();
+                    sendDemoMessage();
+                }
+            }
+        });
+
+        console.log('%c[C·O·V·A Preview] Updated for better dot grid alignment (18px chevrons + 324px blocks).', 'color:#555');
+    </script>
+</body>
+</html>
