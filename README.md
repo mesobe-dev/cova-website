@@ -1,29 +1,23 @@
 # COVA
 
-Portfolio site for **[cova.ca](https://cova.ca)** — photography and multimedia. The live site content lives under `website/`.
+Portfolio site for **[cova.ca](https://cova.ca)** — photography and multimedia. Site files live under `website/`. Hosted on PHP (FTP upload), not Vercel.
 
-This is mostly **static HTML/CSS/JS**, plus a small **PHP contact endpoint** (`website/api/contact.php`) for the contact form.
+Static HTML/CSS/JS plus a small PHP contact endpoint: `website/api/contact.php` (PHP `mail()`, no Composer/PHPMailer).
 
 ## Layout
 
 | Area | What it is |
 |------|------------|
-| `website/index.html` | **Active homepage** (former `concept01` redesign) |
-| `website/index-legacy.html`, `index02.html`, `index03.html` | **Legacy** site pages (jQuery / older CSS) |
+| `website/index.html` | **Active homepage** |
+| `website/index-legacy.html`, `index02.html`, `index03.html` | Legacy pages |
 | `website/concept02-*.html` … `concept04-*.html`, `concept-4up.html` | Design experiments |
-| `website/strip-01-*.html` … `strip-05-*.html`, `strip-compare.html` | Strip / treatment experiments |
-| `website/scss/`, `website/Gruntfile.js`, Bootstrap/jQuery in deps | **Legacy** Sass + Grunt tooling |
-| `website/api/` | Contact form API (`contact.php`) |
-| `mcps/`, `terminals/` | Old Grok Build leftovers — **gitignored**, not part of the site |
-
-Exact experiment filenames in `website/`:
-
-- `concept02-scroll-row.html`, `concept03-filter-tabs.html`, `concept04-paged-strip.html`, `concept-4up.html`
-- `strip-01-edge-falloff.html`, `strip-02-ground-glass.html`, `strip-03-variable-halftone.html`, `strip-04-smoked-band.html`, `strip-05-register-marks.html`, `strip-compare.html`
+| `website/strip-01-*.html` … `strip-05-*.html`, `strip-compare.html` | Strip experiments |
+| `website/api/contact.php` | Contact form endpoint |
+| `website/scss/`, `Gruntfile.js` | Legacy Sass/Grunt (optional locally) |
 
 ## Local development
 
-Needs **Node.js** and **PHP** on your PATH (Windows is fine).
+Needs **Node.js** and **PHP** on your PATH.
 
 ```bash
 cd website
@@ -31,36 +25,60 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:3456/**
+Open **http://localhost:3456/**
 
 | Command | What it does |
 |---------|----------------|
-| `npm run dev` | PHP built-in server + optional MailDev catcher (default port **3456**) |
-| `npm run dev:static` | Static `live-server` only (port **3457**, no PHP/contact) |
-| `npm run dev:php` | Same as `npm run dev` |
+| `npm run dev` | PHP built-in server + MailDev (port **3456**) |
+| `npm run dev:static` | Static only (port **3457**, no PHP/contact) |
 
-Optional env overrides for the PHP script: `DEV_PORT`, `DEV_HOST`, `PHP_BIN`, `MAILDEV_SMTP_PORT`, `MAILDEV_WEB_PORT`.
+Copy `website/api/contact.config.example.php` → `website/api/contact.config.php` for local tests. MailDev UI: **http://localhost:1080**.
 
-### Contact form config
+Form posts JSON to `api/contact.php` (same relative path on the live host).
 
-Do **not** commit real secrets. Copy the examples, then edit locally:
+## Deploy by FTP
 
-1. `website/.env.example` — documents: `CONTACT_TO_EMAIL`, `CONTACT_SUBJECT`, `MAIL_FROM`  
-   (SMTP is not required; delivery uses PHP `mail()`.)
-2. `website/api/contact.config.example.php` → copy to `website/api/contact.config.php`  
-   Keys: `contact_to`, `contact_subject`, `mail_from`, `rate_limit_max`, `rate_limit_window`
+Upload the contents of **`website/`** to the web root for cova.ca (or whatever folder the host uses as the site root).
 
-`website/api/contact.config.php` is gitignored.
+**Upload (typical):**
 
-With `npm run dev`, MailDev usually serves a preview UI at **http://localhost:1080** (SMTP on **1025**) so you can read form submissions without sending real mail.
+- `index.html` (and any other HTML you want live)
+- `api/contact.php` and `api/contact.config.example.php`
+- `css/`, `images/`, `video/`, `js/` if present
+- Project folders under `images/port/` (or other assets the homepage references)
+- Optional experiments (`concept*.html`, `strip-*.html`) if you want them public
+
+**Do not upload:**
+
+- `node_modules/`
+- `scss/` (unless you compile CSS on the server)
+- `mcps/`, `terminals/`, `.git/`, `.vs/`
+- `website/projects/Don/` (large local photos)
+- `contact.config.example.php` alone is fine as a template; never rely on uploading secrets in git
+- `composer.phar`, `vendor/` if unused
+- Local-only scratch files
+
+**On the server after upload:**
+
+1. Copy `api/contact.config.example.php` → `api/contact.config.php`
+2. Set at least:
+   - `contact_to` → `jones@cova.ca`
+   - `contact_subject` → `COVA Message`
+   - `mail_from` → `jones@cova.ca` (same domain as the host so `mail()` can send)
+3. Keep `contact.config.php` off git / off public listings if the host allows protecting it
+
+**DNS / spam:** Add an **SPF** record for `cova.ca` that includes the hosting server (or the host’s published SPF include). Otherwise contact mail often lands in spam or is rejected.
+
+**Test live:** open the homepage, send a short message through Contact Me, confirm it arrives at `jones@cova.ca` (and check spam). Reply should go to the visitor via Reply-To.
 
 ## Troubleshooting
 
-- **Port 3456 already in use** — stop the other process, or set `DEV_PORT` to a free port before `npm run dev`.
-- **MailDev / port 1080 busy** — the script keeps the PHP server up but may skip the mail preview (`MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT` can point elsewhere). Form mail may not be capturable until those ports are free.
-- **Contact form 500 / config missing** — ensure `website/api/contact.config.php` exists (copied from the example).
+- **Port 3456 in use** — stop the other process or set `DEV_PORT`.
+- **MailDev port 1080 busy** — set `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT`, or free those ports.
+- **Contact 503 locally/live** — `api/contact.config.php` missing or incomplete.
+- **mail() fails on host** — ask the host if PHP mail is enabled; confirm SPF.
 
 ## Repo notes
 
-- Work in feature branches; do not push straight to `main` unless Matthew asks.
-- Large local files under `website/projects/Don/` are gitignored (see `.gitignore`).
+- Day-to-day on **`dev`**; **`main`** is production.
+- `website/projects/Don/` is gitignored.

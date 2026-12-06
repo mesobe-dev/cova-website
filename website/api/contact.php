@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+/**
+ * Simple contact form endpoint for cova.ca PHP hosting.
+ * Config: copy contact.config.example.php → contact.config.php on the server.
+ */
+
 ini_set('display_errors', '0');
 
 header('Access-Control-Allow-Origin: *');
@@ -84,11 +89,11 @@ $config = require $configPath;
 
 $rawBody = file_get_contents('php://input') ?: '';
 $body = json_decode($rawBody, true);
-
 if (!is_array($body)) {
     $body = $_POST;
 }
 
+// Honeypot: real users leave this empty
 $honeypot = trim((string) ($body['company'] ?? ''));
 $maxHits = (int) ($config['rate_limit_max'] ?? 5);
 $window = (int) ($config['rate_limit_window'] ?? 900);
@@ -139,7 +144,7 @@ $headers = implode("\r\n", [
     'Reply-To: ' . $email,
 ]);
 
-$sent = mail($to, $subject, $mailBody, $headers, '-f' . $from);
+$sent = @mail($to, $subject, $mailBody, $headers, '-f' . $from);
 
 if (!$sent) {
     error_log('Contact mail() failed for ' . $to);
