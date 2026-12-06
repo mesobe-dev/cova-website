@@ -53,6 +53,26 @@ Optional env overrides for the PHP script: `DEV_PORT`, `DEV_HOST`, `PHP_BIN`, `M
 
 `website/api/contact.config.php` is gitignored. See `website/.env.example` for the Vercel/Node variable names (local PHP does not need those).
 
+### Check Microsoft 365 SMTP locally
+
+Before deploying, verify credentials (password is never printed):
+
+```bash
+cd website
+# PowerShell example — set SMTP_PASS yourself; do not commit it
+$env:SMTP_HOST='smtp.office365.com'
+$env:SMTP_PORT='587'
+$env:SMTP_USER='jones@cova.ca'
+$env:SMTP_PASS='…'
+$env:SMTP_FROM='jones@cova.ca'
+$env:CONTACT_TO_EMAIL='jones@cova.ca'
+$env:CONTACT_SUBJECT='COVA Message'
+npm run test:smtp
+npm run test:smtp -- --send
+```
+
+M365 often needs an **app password** (or SMTP AUTH enabled for the mailbox) rather than the normal login password.
+
 ## Deploy on Vercel
 
 Use **one** Vercel project for this repo (remove any duplicate such as `cova-website-qn15` if it still exists).
@@ -60,17 +80,17 @@ Use **one** Vercel project for this repo (remove any duplicate such as `cova-web
 Dashboard steps:
 
 1. Project → **Settings → General → Root Directory** → set to **`website`** → Save.
-2. **Settings → Environment Variables** — add for Production (and Preview if you want form tests on preview URLs):
+2. **Settings → Environment Variables** — add for Production (and Preview if you want form tests on preview URLs). Microsoft 365 values for this site:
 
-| Variable | Purpose |
-|----------|---------|
-| `SMTP_HOST` | SMTP server hostname |
-| `SMTP_PORT` | Usually `587` (STARTTLS) or `465` (SSL) |
-| `SMTP_USER` | SMTP username / API user |
-| `SMTP_PASS` | SMTP password / API key |
-| `SMTP_FROM` | From address (must be allowed by the provider) |
-| `CONTACT_TO_EMAIL` | Inbox that receives form submissions |
-| `CONTACT_SUBJECT` | Email subject line (e.g. `COVA Message`) |
+| Variable | Example / purpose |
+|----------|-------------------|
+| `SMTP_HOST` | `smtp.office365.com` |
+| `SMTP_PORT` | `587` (STARTTLS; use `465` only for implicit SSL) |
+| `SMTP_USER` | `jones@cova.ca` |
+| `SMTP_PASS` | mailbox password or app password (**secret**) |
+| `SMTP_FROM` | `jones@cova.ca` (must match the M365 mailbox; visitor address is Reply-To) |
+| `CONTACT_TO_EMAIL` | `jones@cova.ca` |
+| `CONTACT_SUBJECT` | `COVA Message` |
 | `CONTACT_RATE_LIMIT_MAX` | Optional; default `5` |
 | `CONTACT_RATE_LIMIT_WINDOW_MS` | Optional; default `900000` (15 min) |
 
@@ -85,6 +105,7 @@ Dashboard steps:
 - **MailDev / port 1080 busy** — the script keeps the PHP server up but may skip the mail preview (`MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT` can point elsewhere). Form mail may not be capturable until those ports are free.
 - **Contact form 500 / config missing (local)** — ensure `website/api/contact.config.php` exists.
 - **Contact form 503 on Vercel** — SMTP / `CONTACT_TO_EMAIL` env vars not set or incomplete; redeploy after adding them.
+- **Vercel 500 with `code: 535`** — SMTP AUTH failed (wrong password, SMTP AUTH disabled, or need an app password). Check function logs (host/user/from are logged; password is not).
 
 ## Repo notes
 
