@@ -63,3 +63,6 @@ terminals/
 
 # Sidecars
 *.xmp
+
+# Large local project assets (not for git)
+website/projects/Don/
