@@ -1720,11 +1720,12 @@
             </a>
             <div class="contact-widget__panel" id="contact-panel" aria-hidden="true">
                 <div class="contact-widget__frame">
-                    <form class="contact-widget__form" id="contact-form" action="/api/contact" method="post" novalidate>
-                        <label class="contact-widget__honeypot" aria-hidden="true">
-                            Company
-                            <input type="text" name="company" tabindex="-1" autocomplete="off">
-                        </label>
+                    <form class="contact-widget__form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+                        <!-- Public by design: replace REPLACE_WITH_WEB3FORMS_KEY with the key from web3forms.com -->
+                        <input type="hidden" name="access_key" id="web3forms-access-key" value="REPLACE_WITH_WEB3FORMS_KEY">
+                        <input type="hidden" name="subject" value="COVA Message">
+                        <input type="hidden" name="from_name" value="COVA Website">
+                        <input type="checkbox" name="botcheck" class="contact-widget__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
                         <div class="contact-widget__fields-left">
                             <input class="contact-widget__field" type="text" name="name" placeholder="Name" autocomplete="name" required>
                             <input class="contact-widget__field" type="email" name="email" placeholder="Email" autocomplete="email" required>
@@ -2330,25 +2331,38 @@
             });
 
             if (form) {
-                var contactEndpoint = '/api/contact';
+                var WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+                var WEB3FORMS_KEY_PLACEHOLDER = 'REPLACE_WITH_WEB3FORMS_KEY';
                 var isSending = false;
 
                 function sendContactForm() {
                     if (isSending || !form.reportValidity()) return;
 
+                    var accessKeyInput = form.querySelector('[name="access_key"]');
+                    var accessKey = accessKeyInput ? String(accessKeyInput.value || '').trim() : '';
+                    if (!accessKey || accessKey === WEB3FORMS_KEY_PLACEHOLDER) {
+                        showFeedback('error', 'Contact form is not configured yet.');
+                        return;
+                    }
+
                     var formData = new FormData(form);
+                    var visitorEmail = String(formData.get('email') || '').trim();
                     var payload = {
-                        name: formData.get('name'),
-                        email: formData.get('email'),
-                        message: formData.get('message'),
-                        company: formData.get('company')
+                        access_key: accessKey,
+                        subject: String(formData.get('subject') || 'COVA Message'),
+                        from_name: String(formData.get('from_name') || 'COVA Website'),
+                        name: String(formData.get('name') || '').trim(),
+                        email: visitorEmail,
+                        message: String(formData.get('message') || '').trim(),
+                        replyto: visitorEmail,
+                        botcheck: formData.get('botcheck') ? true : false
                     };
 
                     isSending = true;
                     var sendBtn = form.querySelector('.contact-widget__send-btn');
                     if (sendBtn) sendBtn.disabled = true;
 
-                    fetch(contactEndpoint, {
+                    fetch(WEB3FORMS_ENDPOINT, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -2357,15 +2371,17 @@
                         body: JSON.stringify(payload)
                     })
                     .then(function(response) {
-                        if (!response.ok) throw new Error('Contact send failed');
-                        return response.json();
+                        return response.json().then(function(data) {
+                            return { ok: response.ok, data: data };
+                        });
                     })
-                    .then(function(data) {
-                        if (!data || data.success !== true) {
-                            throw new Error('Contact send failed');
+                    .then(function(result) {
+                        if (!result.ok || !result.data || result.data.success !== true) {
+                            throw new Error((result.data && result.data.message) || 'Contact send failed');
                         }
                         setOpen(false);
                         form.reset();
+                        if (accessKeyInput) accessKeyInput.value = accessKey;
                         showFeedback('success', 'Thank you.');
                     })
                     .catch(function() {

@@ -5,11 +5,6 @@ declare(strict_types=1);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
 
-if ($path === '/api/contact' || $path === '/api/contact.php') {
-    require __DIR__ . '/api/contact.php';
-    return true;
-}
-
 $root = __DIR__;
 $candidate = $root . $path;
 
