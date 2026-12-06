@@ -2,13 +2,15 @@
   "scripts": {
     "dev": "node scripts/dev-php.cjs",
     "dev:static": "live-server --port=3457 --open=/ --watch=. --ignore=node_modules",
-    "dev:php": "node scripts/dev-php.cjs"
+    "dev:php": "node scripts/dev-php.cjs",
+    "test:smtp": "node scripts/test-smtp.cjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
     "grunt": "^1.6.1",
     "grunt-contrib-sass": "^2.0.0",
     "grunt-contrib-watch": "^1.1.0",
+    "nodemailer": "^6.10.1",
     "sass": "^1.74.1"
   },
   "devDependencies": {
