@@ -1,7 +1,5 @@
 const nodemailer = require('nodemailer');
 
-// Best-effort only on serverless: each isolate has its own Map, so limits
-// reset across cold starts and are not shared between concurrent instances.
 var rateHits = new Map();
 
 function escapeHtml(value) {
@@ -38,54 +36,27 @@ function rateLimitOk(ip, max, windowMs) {
     return true;
 }
 
-function parseBody(req) {
-    var body = req.body;
-    if (body == null || body === '') {
-        return {};
-    }
-    if (typeof body === 'string') {
-        try {
-            var parsed = JSON.parse(body);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch (err) {
-            return {};
-        }
-    }
-    if (typeof body === 'object') {
-        return body;
-    }
-    return {};
-}
-
 function getSmtpConfig() {
     var host = process.env.SMTP_HOST;
-    if (!host) {
-        return null;
-    }
-
     var port = Number(process.env.SMTP_PORT || 587);
     var user = process.env.SMTP_USER;
     var pass = process.env.SMTP_PASS;
-    var config = {
-        host: host,
-        port: port,
-        secure: port === 465
-    };
 
-    if (user && pass) {
-        config.auth = {
-            user: user,
-            pass: pass
-        };
+    if (!host || !user || !pass) {
+        return null;
     }
 
-    return config;
+    return {
+        host: host,
+        port: port,
+        secure: port === 465,
+        auth: {
+            user: user,
+            pass: pass
+        }
+    };
 }
 
-/**
- * Vercel serverless function for POST /api/contact (Root Directory = website).
- * Local `npm run dev` still uses contact.php via router.php for the same path.
- */
 module.exports = async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -99,7 +70,7 @@ module.exports = async function handler(req, res) {
         return res.status(405).json({ success: false, error: 'Method not allowed' });
     }
 
-    var body = parseBody(req);
+    var body = req.body || {};
     var honeypot = String(body.company || '').trim();
     var maxHits = Number(process.env.CONTACT_RATE_LIMIT_MAX || 5);
     var windowMs = Number(process.env.CONTACT_RATE_LIMIT_WINDOW_MS || 15 * 60 * 1000);
@@ -125,13 +96,14 @@ module.exports = async function handler(req, res) {
     }
 
     var smtpConfig = getSmtpConfig();
-    var to = process.env.CONTACT_TO_EMAIL;
-    if (!smtpConfig || !to) {
+    if (!smtpConfig) {
         return res.status(503).json({ success: false, error: 'Email service not configured' });
     }
 
-    var from = process.env.SMTP_FROM || (smtpConfig.auth && smtpConfig.auth.user) || to;
+    var to = process.env.CONTACT_TO_EMAIL || 'jones@cova.ca';
+    var from = process.env.SMTP_FROM || smtpConfig.auth.user;
     var subject = process.env.CONTACT_SUBJECT || 'COVA Message';
+
     var transporter = nodemailer.createTransport(smtpConfig);
 
     try {

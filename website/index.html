@@ -1720,7 +1720,7 @@
             </a>
             <div class="contact-widget__panel" id="contact-panel" aria-hidden="true">
                 <div class="contact-widget__frame">
-                    <form class="contact-widget__form" id="contact-form" action="/api/contact" method="post" novalidate>
+                    <form class="contact-widget__form" id="contact-form" action="api/contact.php" method="post" novalidate>
                         <label class="contact-widget__honeypot" aria-hidden="true">
                             Company
                             <input type="text" name="company" tabindex="-1" autocomplete="off">
@@ -2330,7 +2330,7 @@
             });
 
             if (form) {
-                var contactEndpoint = '/api/contact';
+                var contactEndpoint = 'api/contact.php';
                 var isSending = false;
 
                 function sendContactForm() {
