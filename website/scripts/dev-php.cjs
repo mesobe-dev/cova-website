@@ -88,8 +88,8 @@ function startPhp() {
         '-S', host + ':' + port, router,
     ];
 
-    console.log('Starting PHP dev server at http://localhost:' + port + '/concept01.html');
-    console.log('On your phone, use http://<this-pc-lan-ip>:' + port + '/concept01.html');
+    console.log('Starting PHP dev server at http://localhost:' + port + '/');
+    console.log('On your phone, use http://<this-pc-lan-ip>:' + port + '/');
     console.log('Listening on ' + host + ':' + port);
     console.log('Using PHP: ' + phpBin);
 

@@ -1,7 +1,7 @@
 {
   "scripts": {
     "dev": "node scripts/dev-php.cjs",
-    "dev:static": "live-server --port=3457 --open=/concept01.html --watch=. --ignore=node_modules",
+    "dev:static": "live-server --port=3457 --open=/ --watch=. --ignore=node_modules",
     "dev:php": "node scripts/dev-php.cjs"
   },
   "dependencies": {

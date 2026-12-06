@@ -8,17 +8,16 @@ This is mostly **static HTML/CSS/JS**, plus a small **PHP contact endpoint** (`w
 
 | Area | What it is |
 |------|------------|
-| `website/concept01.html` | **Active redesign** — start here |
+| `website/index.html` | **Active homepage** (former `concept01` redesign) |
+| `website/index-legacy.html`, `index02.html`, `index03.html` | **Legacy** site pages (jQuery / older CSS) |
 | `website/concept02-*.html` … `concept04-*.html`, `concept-4up.html` | Design experiments |
 | `website/strip-01-*.html` … `strip-05-*.html`, `strip-compare.html` | Strip / treatment experiments |
-| `website/index.html`, `index02.html`, `index03.html` | **Legacy** site pages (jQuery / older CSS) |
 | `website/scss/`, `website/Gruntfile.js`, Bootstrap/jQuery in deps | **Legacy** Sass + Grunt tooling |
 | `website/api/` | Contact form API (`contact.php`) |
 | `mcps/`, `terminals/` | Old Grok Build leftovers — **gitignored**, not part of the site |
 
 Exact experiment filenames in `website/`:
 
-- `concept01.html` (primary)
 - `concept02-scroll-row.html`, `concept03-filter-tabs.html`, `concept04-paged-strip.html`, `concept-4up.html`
 - `strip-01-edge-falloff.html`, `strip-02-ground-glass.html`, `strip-03-variable-halftone.html`, `strip-04-smoked-band.html`, `strip-05-register-marks.html`, `strip-compare.html`
 
@@ -32,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Then open **http://localhost:3456/concept01.html**
+Then open **http://localhost:3456/**
 
 | Command | What it does |
 |---------|----------------|
@@ -64,5 +63,4 @@ With `npm run dev`, MailDev usually serves a preview UI at **http://localhost:10
 ## Repo notes
 
 - Work in feature branches; do not push straight to `main` unless Matthew asks.
-- `website/test.html` is untracked scratch — candidate for later cleanup, not deleted by this docs pass.
 - Large local files under `website/projects/Don/` are gitignored (see `.gitignore`).

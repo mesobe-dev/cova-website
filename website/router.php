@@ -13,10 +13,6 @@ if ($path === '/api/contact' || $path === '/api/contact.php') {
 $root = __DIR__;
 $candidate = $root . $path;
 
-if ($path === '/' || $path === '') {
-    $candidate = $root . '/concept01.html';
-}
-
 if (is_dir($candidate)) {
     $index = rtrim($candidate, '/\\') . '/index.html';
     if (is_file($index)) {
