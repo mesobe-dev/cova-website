@@ -2075,6 +2075,23 @@
             positionModalBelowLogo();
         }
 
+        function resumePortfolioVideos() {
+            // Opening a modal video (or browser media limits) can pause grid <video> thumbnails.
+            // Always re-assert muted/loop/playsinline and call play() after the modal closes.
+            document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
+                video.muted = true;
+                video.defaultMuted = true;
+                video.playsInline = true;
+                video.setAttribute('playsinline', '');
+                video.setAttribute('muted', '');
+                video.loop = true;
+                var playAttempt = video.play();
+                if (playAttempt && typeof playAttempt.catch === 'function') {
+                    playAttempt.catch(function() {});
+                }
+            });
+        }
+
         function hideModal() {
             const modal = document.getElementById('modal');
             const panel = modal.querySelector('.modal');
@@ -2084,8 +2101,12 @@
             modal.classList.add('hidden');
             panel.classList.remove('modal--has-hero');
             resetModalPosition();
-            if (body.querySelector('#interactive-demo')) body.innerHTML = '';
-            else body.innerHTML = '';
+            // Pause modal videos first so they release the media slot before removal.
+            body.querySelectorAll('video').forEach(function(video) {
+                try { video.pause(); } catch (err) {}
+            });
+            body.innerHTML = '';
+            resumePortfolioVideos();
         }
 
         function launchInteractiveDemo() {
