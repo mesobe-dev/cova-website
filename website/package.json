@@ -2,8 +2,7 @@
   "scripts": {
     "dev": "node scripts/dev-php.cjs",
     "dev:static": "live-server --port=3457 --open=/ --watch=. --ignore=node_modules",
-    "dev:php": "node scripts/dev-php.cjs",
-    "test:smtp": "node scripts/test-smtp.cjs"
+    "dev:php": "node scripts/dev-php.cjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

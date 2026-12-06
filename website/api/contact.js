@@ -66,17 +66,11 @@ function getSmtpConfig() {
     var port = Number(process.env.SMTP_PORT || 587);
     var user = process.env.SMTP_USER;
     var pass = process.env.SMTP_PASS;
-    var useSsl = port === 465;
     var config = {
         host: host,
         port: port,
-        // 465 = implicit TLS; 587 = STARTTLS (M365). Other ports (e.g. MailDev 1025) stay plain.
-        secure: useSsl
+        secure: port === 465
     };
-
-    if (port === 587) {
-        config.requireTLS = true;
-    }
 
     if (user && pass) {
         config.auth = {
@@ -86,34 +80,6 @@ function getSmtpConfig() {
     }
 
     return config;
-}
-
-function smtpErrorInfo(error) {
-    if (!error || typeof error !== 'object') {
-        return { code: 'UNKNOWN', message: 'Failed to send message' };
-    }
-
-    var code = error.responseCode || error.code || 'SMTP_ERROR';
-    var response = typeof error.response === 'string' ? error.response.trim() : '';
-    // Never echo credentials; nodemailer messages are usually safe but strip accidental secrets.
-    var message = String(error.message || 'Failed to send message')
-        .replace(process.env.SMTP_PASS || /(?!)/, '[redacted]')
-        .slice(0, 240);
-
-    var clientMessage = 'Failed to send message';
-    if (code === 535 || /auth|credentials|login/i.test(message) || /535/.test(response)) {
-        clientMessage = 'Email authentication failed';
-    } else if (code === 'ESOCKET' || code === 'ECONNECTION' || code === 'ETIMEDOUT') {
-        clientMessage = 'Could not reach email server';
-    } else if (code === 'EENVELOPE' || /sender|from address/i.test(message)) {
-        clientMessage = 'Email sender rejected';
-    }
-
-    return {
-        code: code,
-        message: clientMessage,
-        detail: response ? (String(code) + ' ' + response).slice(0, 240) : message
-    };
 }
 
 /**
@@ -164,8 +130,6 @@ module.exports = async function handler(req, res) {
         return res.status(503).json({ success: false, error: 'Email service not configured' });
     }
 
-    // M365 requires From to be the authenticated mailbox (SMTP_FROM / SMTP_USER).
-    // Visitor address goes in Reply-To so replies reach them.
     var from = process.env.SMTP_FROM || (smtpConfig.auth && smtpConfig.auth.user) || to;
     var subject = process.env.CONTACT_SUBJECT || 'COVA Message';
     var transporter = nodemailer.createTransport(smtpConfig);
@@ -186,17 +150,7 @@ module.exports = async function handler(req, res) {
 
         return res.status(200).json({ success: true });
     } catch (error) {
-        var info = smtpErrorInfo(error);
-        console.error('Contact send error:', {
-            code: info.code,
-            detail: info.detail,
-            host: process.env.SMTP_HOST || null,
-            port: process.env.SMTP_PORT || null,
-            user: process.env.SMTP_USER || null,
-            from: from,
-            to: to
-            // SMTP_PASS intentionally omitted
-        });
-        return res.status(500).json({ success: false, error: info.message, code: String(info.code) });
+        console.error('Contact send error:', error);
+        return res.status(500).json({ success: false, error: 'Failed to send message' });
     }
 };
