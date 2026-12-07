@@ -4,7 +4,8 @@ const net = require('net');
 const path = require('path');
 
 const websiteRoot = path.join(__dirname, '..');
-const port = process.env.DEV_PORT || '3456';
+// Prefer PORT (common convention); DEV_PORT still works as an alias.
+const port = process.env.PORT || process.env.DEV_PORT || '8470';
 const host = process.env.DEV_HOST || '0.0.0.0';
 const smtpPort = Number(process.env.MAILDEV_SMTP_PORT || 1025);
 const webPort = Number(process.env.MAILDEV_WEB_PORT || 1080);
@@ -103,6 +104,12 @@ function startPhp() {
         shutdown();
         process.exit(code || 0);
     });
+
+    phpChild.on('error', function(err) {
+        console.error('Failed to start PHP:', err.message);
+        shutdown();
+        process.exit(1);
+    });
 }
 
 function startMaildev() {
@@ -124,7 +131,7 @@ function startMaildev() {
             return;
         }
 
-        console.log('Mail preview: http://' + host + ':' + webPort);
+        console.log('Mail preview: http://localhost:' + webPort);
         console.log('After sending the form, open that link to read the message.');
     });
 }
@@ -135,8 +142,13 @@ async function main() {
     const webFree = await isPortAvailable(webPort);
 
     if (!phpFree) {
+        console.error('');
         console.error('Port ' + port + ' is already in use.');
-        console.error('Stop the other dev server first, or set DEV_PORT to a different port.');
+        console.error('COVA will not start on a busy port (no silent fallback).');
+        console.error('Free that port, or pick another:');
+        console.error('  PORT=8472 npm run dev');
+        console.error('  (DEV_PORT still works as an alias for PORT)');
+        console.error('');
         process.exit(1);
     }
 
@@ -146,10 +158,15 @@ async function main() {
         } catch (err) {
             console.warn('Mail preview unavailable. Run npm install in website/');
         }
+    } else if (!smtpFree && webFree === false) {
+        console.warn('MailDev ports busy (SMTP ' + smtpPort + ' and UI ' + webPort + ').');
+        console.warn('Set MAILDEV_SMTP_PORT / MAILDEV_WEB_PORT to free ports, or stop the other MailDev.');
+        console.warn('PHP will still start; contact form mail may not be capturable locally.');
     } else if (!smtpFree) {
-        console.log('Mail catcher already running. Preview at http://' + host + ':' + webPort);
+        console.log('Mail catcher already running. Preview at http://localhost:' + webPort);
     } else {
         console.warn('Mail preview web port ' + webPort + ' is busy; form mail may not be capturable.');
+        console.warn('Set MAILDEV_WEB_PORT to a free port (SMTP is MAILDEV_SMTP_PORT, default 1025).');
     }
 
     startPhp();

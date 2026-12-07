@@ -25,14 +25,16 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:3456/**
+Open **http://localhost:8470/**
 
 | Command | What it does |
 |---------|----------------|
-| `npm run dev` | PHP built-in server + MailDev (port **3456**) |
-| `npm run dev:static` | Static only (port **3457**, no PHP/contact) |
+| `npm run dev` | PHP built-in server + MailDev (port **8470**) |
+| `npm run dev:static` | Static only (port **8471**, no PHP/contact) |
 
-Copy `website/api/contact.config.example.php` → `website/api/contact.config.php` for local tests. MailDev UI: **http://localhost:1080**.
+Override the PHP port if needed: `PORT=8472 npm run dev` (`DEV_PORT` still works as an alias). If the port is already taken, the script exits with a clear error — it will not silently pick another port.
+
+Copy `website/api/contact.config.example.php` → `website/api/contact.config.php` for local tests. MailDev UI defaults to **http://localhost:1080** (SMTP **1025**). Those can clash with other tools; override with `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT`.
 
 Form posts JSON to `api/contact.php` (same relative path on the live host).
 
@@ -73,8 +75,8 @@ Upload the contents of **`website/`** to the web root for cova.ca (or whatever f
 
 ## Troubleshooting
 
-- **Port 3456 in use** — stop the other process or set `DEV_PORT`.
-- **MailDev port 1080 busy** — set `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT`, or free those ports.
+- **Port 8470 in use** — stop the other process, or run `PORT=xxxx npm run dev`.
+- **MailDev port 1080 / SMTP 1025 busy** — set `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT`, or free those ports.
 - **Contact 503 locally/live** — `api/contact.config.php` missing or incomplete.
 - **mail() fails on host** — ask the host if PHP mail is enabled; confirm SPF.
 
