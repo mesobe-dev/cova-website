@@ -563,9 +563,10 @@
             width: min(620px, calc(100vw - 3rem), var(--modal-max-size, calc(100vh - 3rem)));
             aspect-ratio: 1 / 1;
             flex-shrink: 0;
-            background: #1a1a1a;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            overflow: hidden;
+            background: #0c0c0c;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 24px 60px rgba(0, 0, 0, 0.45);
+            overflow: visible;
             animation: modalPop 0.2s ease-out forwards;
         }
 
@@ -582,7 +583,7 @@
                 max-width: none;
                 max-height: none;
                 aspect-ratio: auto;
-                border: 1px solid rgba(255, 255, 255, 0.5);
+                border: 2px solid rgba(255, 255, 255, 0.5);
                 flex-shrink: 1;
             }
 
@@ -622,11 +623,13 @@
 
         .modal__close--icon {
             position: absolute;
-            top: 0;
-            right: 0;
-            z-index: 2;
-            width: 2rem;
-            height: 2rem;
+            top: 16px;
+            right: 16px;
+            z-index: 8;
+            width: 2.5rem;
+            height: 2.5rem;
+            min-width: 2.5rem;
+            min-height: 2.5rem;
             box-sizing: border-box;
             font-size: 1.35rem;
             font-weight: 300;
@@ -635,8 +638,11 @@
             justify-content: center;
             line-height: 1;
             padding: 0 0 3px;
-            border-top: none;
-            border-right: none;
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
 
         .modal__body {
@@ -648,6 +654,7 @@
             padding-right: 2.75rem;
             overflow: hidden;
             box-sizing: border-box;
+            animation: modalFocusPull 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .modal--has-hero .modal__body,
@@ -664,7 +671,7 @@
             min-height: 0;
             width: 100%;
             overflow: hidden;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.28);
         }
 
         .modal__hero-media {
@@ -822,45 +829,12 @@
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
 
-        /* ── Modal style variants (compare on first 3 thumbs) ───────── */
+        /* ── Viewfinder HUD chrome ─────────────────────────────────── */
         .modal__chrome {
             position: absolute;
             inset: 0;
             z-index: 3;
             pointer-events: none;
-        }
-
-        /* A — Viewfinder HUD + focus-pull entrance */
-        .modal[data-modal-style="viewfinder"] {
-            background: #0c0c0c;
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 24px 60px rgba(0, 0, 0, 0.45);
-            overflow: visible;
-        }
-
-        .modal[data-modal-style="viewfinder"] .modal__body {
-            overflow: hidden;
-            animation: irisFocusPull 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .modal[data-modal-style="viewfinder"] .modal__hero {
-            border-bottom-color: rgba(255, 255, 255, 0.28);
-        }
-
-        /* Close inset past the border-notch zone; comfortable tap target */
-        .modal[data-modal-style="viewfinder"] .modal__close--icon {
-            top: 16px;
-            right: 16px;
-            z-index: 8;
-            width: 2.5rem;
-            height: 2.5rem;
-            min-width: 2.5rem;
-            min-height: 2.5rem;
-            background: rgba(0, 0, 0, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
         }
 
         .vf-hud {
@@ -872,11 +846,7 @@
             overflow: visible;
         }
 
-        /*
-         * Corner marks are part of the solid border frame: short L notches
-         * drawn on the border line (outside the content), not floating
-         * brackets over the hero / close button.
-         */
+        /* Corner notches sit on the border frame, clear of the close control */
         .vf-hud__bracket {
             position: absolute;
             width: 18px;
@@ -955,9 +925,27 @@
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #ff4d4d;
+            background: currentColor;
             box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.55);
             animation: vfRecPulse 1.2s ease-out infinite;
+        }
+
+        .vf-hud__rec--press {
+            color: #5ec8ff;
+        }
+
+        .vf-hud__rec--press .vf-hud__rec-dot {
+            box-shadow: 0 0 0 0 rgba(94, 200, 255, 0.55);
+            animation-name: vfPressPulse;
+        }
+
+        .vf-hud__rec--air {
+            color: #7dffb3;
+        }
+
+        .vf-hud__rec--air .vf-hud__rec-dot {
+            box-shadow: 0 0 0 0 rgba(125, 255, 179, 0.55);
+            animation-name: vfAirPulse;
         }
 
         .vf-hud__meter {
@@ -972,199 +960,27 @@
             100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0); }
         }
 
-        /* B — Lens aperture iris */
-        .modal[data-modal-style="iris"] {
-            background: #111;
-            border-color: rgba(255, 255, 255, 0.28);
-            overflow: hidden;
+        @keyframes vfPressPulse {
+            0% { box-shadow: 0 0 0 0 rgba(94, 200, 255, 0.55); }
+            70% { box-shadow: 0 0 0 8px rgba(94, 200, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(94, 200, 255, 0); }
         }
 
-        .modal[data-modal-style="iris"] .modal__body {
-            animation: irisFocusPull 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes vfAirPulse {
+            0% { box-shadow: 0 0 0 0 rgba(125, 255, 179, 0.55); }
+            70% { box-shadow: 0 0 0 8px rgba(125, 255, 179, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(125, 255, 179, 0); }
         }
 
-        .iris-veil {
-            position: absolute;
-            inset: -8%;
-            z-index: 5;
-            pointer-events: none;
-            display: grid;
-            place-items: center;
-            animation: irisOpen 0.75s cubic-bezier(0.15, 0.85, 0.25, 1) forwards;
-        }
-
-        .iris-veil__disk {
-            width: 140%;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            background:
-                repeating-conic-gradient(
-                    from 0deg,
-                    rgba(8, 8, 8, 0.98) 0deg 18deg,
-                    rgba(28, 28, 28, 0.96) 18deg 36deg
-                );
-            box-shadow:
-                inset 0 0 0 2px rgba(255, 255, 255, 0.12),
-                inset 0 0 40px rgba(0, 0, 0, 0.85),
-                0 0 0 999px rgba(0, 0, 0, 0.55);
-            transform-origin: center;
-            animation: irisDiskOpen 0.75s cubic-bezier(0.15, 0.85, 0.25, 1) forwards;
-        }
-
-        .iris-veil__ring {
-            position: absolute;
-            width: min(42%, 180px);
-            aspect-ratio: 1;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 0 0 8px rgba(0, 0, 0, 0.25);
-            animation: irisRingFade 0.75s ease forwards;
-        }
-
-        .modal[data-modal-style="iris"] .modal__content {
-            background: linear-gradient(180deg, rgba(20, 20, 20, 0.92), rgba(12, 12, 12, 0.98));
-        }
-
-        .modal[data-modal-style="iris"] .modal__hero {
-            border-bottom: none;
-        }
-
-        @keyframes irisOpen {
-            from { opacity: 1; }
-            to { opacity: 0; visibility: hidden; }
-        }
-
-        @keyframes irisDiskOpen {
-            from { transform: scale(1); }
-            to { transform: scale(0.08); }
-        }
-
-        @keyframes irisRingFade {
-            0% { opacity: 1; transform: scale(0.35); }
-            55% { opacity: 0.85; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.35); }
-        }
-
-        @keyframes irisFocusPull {
+        @keyframes modalFocusPull {
             from { filter: blur(14px) brightness(0.7); opacity: 0.65; transform: scale(1.04); }
             to { filter: blur(0) brightness(1); opacity: 1; transform: scale(1); }
-        }
-
-        /* C — Contact sheet / film frame */
-        .modal[data-modal-style="contact-sheet"] {
-            background: #1b1b1b;
-            border: none;
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-            animation: modalFilmIn 0.4s ease-out forwards;
-        }
-
-        .modal[data-modal-style="contact-sheet"] .modal__body {
-            padding: 0;
-        }
-
-        .modal[data-modal-style="contact-sheet"] .modal__close--icon {
-            top: 10px;
-            right: 10px;
-            background: #111;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-        }
-
-        .film-frame {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 3;
-        }
-
-        .film-frame__edge {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 18px;
-            background:
-                linear-gradient(#111, #111) padding-box,
-                repeating-linear-gradient(
-                    to bottom,
-                    transparent 0 10px,
-                    #111 10px 14px,
-                    transparent 14px 28px
-                );
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-        }
-
-        .film-frame__edge::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: repeating-linear-gradient(
-                to bottom,
-                transparent 0 11px,
-                rgba(245, 245, 245, 0.92) 11px 19px,
-                transparent 19px 30px
-            );
-            opacity: 0.9;
-            mask-image: linear-gradient(to bottom, transparent 0, #000 4%, #000 96%, transparent 100%);
-        }
-
-        .film-frame__edge--left { left: 0; }
-        .film-frame__edge--right { right: 0; }
-
-        .film-frame__meta {
-            position: absolute;
-            left: 26px;
-            right: 26px;
-            bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
-            font-size: 0.5625rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.72);
-        }
-
-        .film-frame__code {
-            position: absolute;
-            top: 10px;
-            right: 44px;
-            font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", monospace;
-            font-size: 0.625rem;
-            letter-spacing: 0.16em;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .modal[data-modal-style="contact-sheet"] .modal__hero {
-            margin: 0 18px;
-            width: calc(100% - 36px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 1px;
-        }
-
-        .modal[data-modal-style="contact-sheet"] .modal__content {
-            margin: 0 18px 18px;
-            width: calc(100% - 36px);
-            background: #151515;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding-top: 0.9rem;
-        }
-
-        .modal[data-modal-style="contact-sheet"] .modal__content .modal__subtitle::after {
-            content: "  ·  FRAME 03  ·  35mm";
-            opacity: 0.55;
-            font-size: 0.65em;
-            letter-spacing: 0.14em;
-        }
-
-        @keyframes modalFilmIn {
-            from { opacity: 0; transform: translateY(16px) rotate(-0.4deg); }
-            to { opacity: 1; transform: translateY(0) rotate(0); }
         }
 
         @media (max-width: 640px) {
             .vf-hud__row { font-size: 0.55rem; left: 12px; right: 12px; }
             .vf-hud__bracket { width: 16px; height: 16px; background-size: 16px 3px, 3px 16px; }
-            .modal[data-modal-style="viewfinder"] .modal__close--icon {
+            .modal__close--icon {
                 top: 14px;
                 right: 14px;
                 width: 2.75rem;
@@ -1173,29 +989,16 @@
                 min-height: 44px;
             }
             .vf-hud__row--top { padding-right: 3.6rem; }
-            .film-frame__edge { width: 14px; }
-            .modal[data-modal-style="contact-sheet"] .modal__hero,
-            .modal[data-modal-style="contact-sheet"] .modal__content {
-                margin-left: 14px;
-                margin-right: 14px;
-                width: calc(100% - 28px);
-            }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .modal[data-modal-style="viewfinder"] .modal__body,
-            .modal[data-modal-style="contact-sheet"],
-            .modal[data-modal-style="iris"] .modal__body,
-            .iris-veil,
-            .iris-veil__disk,
-            .iris-veil__ring,
+            .modal,
+            .modal__body,
             .vf-hud__rec-dot {
                 animation: none !important;
             }
 
-            .iris-veil { display: none; }
-            .modal[data-modal-style="iris"] .modal__body,
-            .modal[data-modal-style="viewfinder"] .modal__body {
+            .modal__body {
                 filter: none;
                 opacity: 1;
                 transform: none;
@@ -2256,7 +2059,7 @@
                 details: "Hero webm reel shot and graded for the site’s opening sequence. Design and build integrated aerial assets with listing content for kootenaywaterfront.ca.",
                 url: "https://www.kootenaywaterfront.ca/",
                 headerImage: "https://www.kootenaywaterfront.ca/wp-content/uploads/2025/12/20250712_174547-scaled.webp",
-                modalStyle: "viewfinder"
+                hud: { kind: "camera", iso: 200, aperture: "f/2.8", shutter: "1/500", frame: 1, frames: 24, af: "AF-C", res: "4K" }
             },
             {
                 id: 1,
@@ -2272,7 +2075,19 @@
                     { src: "images/port/CK/CK-w.jpg", variant: "thumb-light" },
                     { src: "images/port/CK/CK-b.jpg", variant: "thumb" }
                 ],
-                modalStyle: "contact-sheet"
+                hud: {
+                    kind: "print",
+                    mode: "CMYK",
+                    lpi: 175,
+                    dpi: 300,
+                    sheet: 2,
+                    sheets: 2500,
+                    stock: "100# CVR",
+                    ink: "42%",
+                    reg: "REG LOCK",
+                    bleed: "0.125\"",
+                    bar: "BAR OK"
+                }
             },
             {
                 id: 2,
@@ -2290,7 +2105,7 @@
                     { src: "images/port/thermal/TS-thumb-industrial-projects.jpg", variant: "cover-top" },
                     { src: "images/port/thermal/TS-thumb-sam-centre.jpg", variant: "cover-top" }
                 ],
-                modalStyle: "iris"
+                hud: { kind: "camera", iso: 320, aperture: "f/4", shutter: "1/250", frame: 3, frames: 24, af: "AF-C", res: "4K" }
             },
             {
                 id: 3,
@@ -2305,7 +2120,22 @@
                     { src: "images/port/nelson/commercial.webm", variant: "cards", type: "video" },
                     { src: "images/port/nelson/residence-nadir.jpg", variant: "cover-top" },
                     { src: "images/port/nelson/residence-lot.jpg", variant: "cover-top" }
-                ]
+                ],
+                hud: {
+                    kind: "drone",
+                    res: "4K",
+                    fps: "29.97",
+                    codec: "H.265",
+                    bitrate: "95 Mb/s",
+                    iso: 100,
+                    shutter: "1/1000",
+                    alt: "86 m",
+                    speed: "11.2 m/s",
+                    lat: "N49.49",
+                    lon: "W117.29",
+                    gimbal: "-32°",
+                    flight: "04:18"
+                }
             },
             {
                 id: 4,
@@ -2314,7 +2144,8 @@
                 description: "Waterfront property coverage combining low-orbit video, dock-level perspectives, and lifestyle stills for broker marketing.",
                 tags: ["Orbit Paths", "Lifestyle Stills", "Broker Kit", "Social Cuts"],
                 details: "Delivered a cohesive set of aerial and ground assets for a summer listing push.",
-                headerImage: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1600&h=900&q=80"
+                headerImage: "https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1600&h=900&q=80",
+                hud: { kind: "camera", iso: 160, aperture: "f/4", shutter: "1/800", frame: 5, frames: 24, af: "AF-C", res: "4K" }
             },
             {
                 id: 5,
@@ -2322,7 +2153,8 @@
                 subtitle: "Terrain & Atmosphere Study",
                 description: "Mood-forward aerial work emphasizing fog, ridgelines, and golden-hour light across the Kootenay region.",
                 tags: ["Golden Hour", "Terrain Mapping", "Atmosphere", "Fine Art Stills"],
-                details: "A personal and client-facing collection highlighting Western Canadian landscape character."
+                details: "A personal and client-facing collection highlighting Western Canadian landscape character.",
+                hud: { kind: "camera", iso: 250, aperture: "f/5.6", shutter: "1/320", frame: 6, frames: 24, af: "AF-S", res: "4K" }
             },
             {
                 id: 6,
@@ -2330,7 +2162,8 @@
                 subtitle: "Dashboard & Workflow UI",
                 description: "Internal operations dashboard for managing assets, approvals, and publishing with a calm, high-contrast interface.",
                 tags: ["Dashboard UI", "Workflow", "CMS Integration", "Role Views"],
-                details: "Designed and prototyped a tool for streamlining content review without visual clutter."
+                details: "Designed and prototyped a tool for streamlining content review without visual clutter.",
+                hud: { kind: "camera", iso: 800, aperture: "f/1.8", shutter: "1/60", frame: 7, frames: 24, af: "AF-C", res: "FHD" }
             },
             {
                 id: 7,
@@ -2338,7 +2171,8 @@
                 subtitle: "Figma → Code System",
                 description: "Reusable component library and documentation bridging design and front-end implementation.",
                 tags: ["Figma Library", "Components", "Tokens", "Handoff Docs"],
-                details: "Accelerates client projects with consistent patterns and clear build notes for developers."
+                details: "Accelerates client projects with consistent patterns and clear build notes for developers.",
+                hud: { kind: "camera", iso: 640, aperture: "f/2.2", shutter: "1/125", frame: 8, frames: 24, af: "AF-S", res: "FHD" }
             },
             {
                 id: 8,
@@ -2346,7 +2180,8 @@
                 subtitle: "Editorial Layout System",
                 description: "Long-form print layout with infographics, photography, and typographic hierarchy for an annual stakeholder report.",
                 tags: ["Editorial Layout", "Infographics", "Print Production", "Typography"],
-                details: "Full design through print-ready PDFs with production oversight."
+                details: "Full design through print-ready PDFs with production oversight.",
+                hud: { kind: "camera", iso: 200, aperture: "f/8", shutter: "1/160", frame: 9, frames: 24, af: "MF", res: "FHD" }
             },
             {
                 id: 9,
@@ -2354,7 +2189,8 @@
                 subtitle: "Retail Shelf System",
                 description: "Packaging architecture, dielines, and proofing for a boutique product line extending an existing brand system.",
                 tags: ["Dielines", "Proofing", "Retail", "Brand Extension"],
-                details: "Coordinated with print vendors on color, substrate, and shelf presence."
+                details: "Coordinated with print vendors on color, substrate, and shelf presence.",
+                hud: { kind: "camera", iso: 400, aperture: "f/5.6", shutter: "1/200", frame: 10, frames: 24, af: "AF-S", res: "FHD" }
             }
         ];
 
@@ -2492,61 +2328,76 @@
             });
         }
 
-        function buildModalChrome(style, project) {
-            if (style === 'viewfinder') {
-                // Focus-pull blur-to-sharp stays on .modal__body; no iris disk / reticle / style chip.
-                return '<div class="modal__chrome vf-hud" aria-hidden="true">' +
-                        '<span class="vf-hud__bracket vf-hud__bracket--tl"></span>' +
-                        '<span class="vf-hud__bracket vf-hud__bracket--tr"></span>' +
-                        '<span class="vf-hud__bracket vf-hud__bracket--bl"></span>' +
-                        '<span class="vf-hud__bracket vf-hud__bracket--br"></span>' +
-                        '<div class="vf-hud__row vf-hud__row--top">' +
-                            '<span class="vf-hud__rec"><span class="vf-hud__rec-dot"></span>REC</span>' +
-                            '<span>ISO 200 · f/2.8 · 1/500</span>' +
-                        '</div>' +
-                        '<div class="vf-hud__row vf-hud__row--bottom">' +
-                            '<span>FRM 01 / 24</span>' +
-                            '<span class="vf-hud__meter"><span>AF-C</span><span>4K</span></span>' +
-                        '</div>' +
-                    '</div>';
-            }
-
-            if (style === 'iris') {
-                return '<div class="modal__chrome iris-veil" aria-hidden="true">' +
-                        '<div class="iris-veil__disk"></div>' +
-                        '<div class="iris-veil__ring"></div>' +
-                    '</div>';
-            }
-
-            if (style === 'contact-sheet') {
-                var code = (project && project.title ? project.title : 'COVA')
-                    .replace(/[^A-Za-z0-9]+/g, '')
-                    .slice(0, 8)
-                    .toUpperCase() || 'COVA';
-                return '<div class="modal__chrome film-frame" aria-hidden="true">' +
-                        '<div class="film-frame__edge film-frame__edge--left"></div>' +
-                        '<div class="film-frame__edge film-frame__edge--right"></div>' +
-                        '<div class="film-frame__code">' + code + ' · 03</div>' +
-                        '<div class="film-frame__meta">' +
-                            '<span>Kodak Portra 400</span>' +
-                            '<span>1/125 · f/5.6 · ISO 400</span>' +
-                        '</div>' +
-                    '</div>';
-            }
-
-            return '';
+        function padHudNum(n, width) {
+            var s = String(n == null ? 0 : n);
+            while (s.length < width) s = '0' + s;
+            return s;
         }
 
-        function applyModalStyle(panel, style) {
+        function formatHudReadouts(project) {
+            var h = (project && project.hud) || {};
+            var kind = h.kind || 'camera';
+
+            if (kind === 'print') {
+                return {
+                    badge: 'PRESS',
+                    badgeClass: 'vf-hud__rec vf-hud__rec--press',
+                    topRight: (h.mode || 'CMYK') + ' · ' + (h.lpi != null ? h.lpi : 175) + ' LPI · ' + (h.dpi != null ? h.dpi : 300) + ' DPI',
+                    bottomLeft: 'SHT ' + padHudNum(h.sheet != null ? h.sheet : 1, 2) + ' / ' + (h.sheets != null ? h.sheets : 2500) +
+                        (h.stock ? ' · ' + h.stock : '') +
+                        (h.ink ? ' · INK ' + h.ink : ''),
+                    meter: [h.reg || 'REG LOCK', h.bar || ('BLD ' + (h.bleed || '0.125"'))]
+                };
+            }
+
+            if (kind === 'drone') {
+                return {
+                    badge: 'AIR',
+                    badgeClass: 'vf-hud__rec vf-hud__rec--air',
+                    topRight: (h.res || '4K') + ' ' + (h.fps || '30') + ' · ' + (h.codec || 'H.265') + ' · ' + (h.bitrate || '100 Mb/s'),
+                    bottomLeft: 'ALT ' + (h.alt || '80 m') + ' AGL · ' + (h.speed || '10 m/s') + ' · ' + (h.lat || 'N00.00') + ' ' + (h.lon || 'W000.00'),
+                    meter: [
+                        'ISO ' + (h.iso != null ? h.iso : 100) + ' · ' + (h.shutter || '1/1000'),
+                        'GIM ' + (h.gimbal || '0°') + (h.flight ? ' · ' + h.flight : '')
+                    ]
+                };
+            }
+
+            return {
+                badge: 'REC',
+                badgeClass: 'vf-hud__rec',
+                topRight: 'ISO ' + (h.iso != null ? h.iso : 200) + ' · ' + (h.aperture || 'f/2.8') + ' · ' + (h.shutter || '1/500'),
+                bottomLeft: 'FRM ' + padHudNum(h.frame != null ? h.frame : 1, 2) + ' / ' + padHudNum(h.frames != null ? h.frames : 24, 2),
+                meter: [h.af || 'AF-C', h.res || '4K']
+            };
+        }
+
+        function buildModalChrome(project) {
+            var hud = formatHudReadouts(project);
+            var meter = (hud.meter || []).map(function(part) {
+                return '<span>' + part + '</span>';
+            }).join('');
+            return '<div class="modal__chrome vf-hud" aria-hidden="true">' +
+                '<span class="vf-hud__bracket vf-hud__bracket--tl"></span>' +
+                '<span class="vf-hud__bracket vf-hud__bracket--tr"></span>' +
+                '<span class="vf-hud__bracket vf-hud__bracket--bl"></span>' +
+                '<span class="vf-hud__bracket vf-hud__bracket--br"></span>' +
+                '<div class="vf-hud__row vf-hud__row--top">' +
+                    '<span class="' + hud.badgeClass + '"><span class="vf-hud__rec-dot"></span>' + hud.badge + '</span>' +
+                    '<span>' + hud.topRight + '</span>' +
+                '</div>' +
+                '<div class="vf-hud__row vf-hud__row--bottom">' +
+                    '<span>' + hud.bottomLeft + '</span>' +
+                    '<span class="vf-hud__meter">' + meter + '</span>' +
+                '</div>' +
+            '</div>';
+        }
+
+        function clearModalChrome(panel) {
             if (!panel) return;
-            panel.querySelectorAll('.modal__chrome, .modal__style-chip').forEach(function(node) {
+            panel.querySelectorAll('.modal__chrome').forEach(function(node) {
                 node.remove();
             });
-            if (style) {
-                panel.setAttribute('data-modal-style', style);
-            } else {
-                panel.removeAttribute('data-modal-style');
-            }
         }
 
         function showProjectModal(id) {
@@ -2558,17 +2409,13 @@
             const panel = modal.querySelector('.modal');
             const bodyEl = document.getElementById('modal-body');
             const hasHero = !!(project.headerImage || (project.headerCollage && project.headerCollage.length));
-            const style = project.modalStyle || '';
 
             panel.classList.toggle('modal--has-hero', hasHero);
-            applyModalStyle(panel, style);
+            clearModalChrome(panel);
 
             bodyEl.innerHTML = buildModalHero(project) + `<div class="modal__content">${buildModalContent(project, true)}</div>`;
             bodyEl.scrollTop = 0;
-
-            if (style) {
-                panel.insertAdjacentHTML('beforeend', buildModalChrome(style, project));
-            }
+            panel.insertAdjacentHTML('beforeend', buildModalChrome(project));
 
             // Mark modal open before starting modal media so keep-alive skips thumbs.
             modal.classList.remove('hidden');
@@ -2590,7 +2437,7 @@
             modal.classList.remove('flex');
             modal.classList.add('hidden');
             panel.classList.remove('modal--has-hero');
-            applyModalStyle(panel, '');
+            clearModalChrome(panel);
             resetModalPosition();
             detachModalVideos(body);
             body.innerHTML = '';
