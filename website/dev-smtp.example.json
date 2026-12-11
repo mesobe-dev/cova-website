@@ -1,0 +1,9 @@
+{
+  "host": "smtp.office365.com",
+  "port": 587,
+  "secure": false,
+  "requireTLS": true,
+  "user": "jones@cova.ca",
+  "pass": "REPLACE_WITH_SMTP_PASSWORD_OR_APP_PASSWORD",
+  "from": "jones@cova.ca"
+}

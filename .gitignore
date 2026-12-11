@@ -57,6 +57,9 @@ website/api/contact-dev.log
 website/vendor/
 website/composer.phar
 
+# Local SMTP credentials for npm run dev:real (copy from dev-smtp.example.json)
+website/dev-smtp.local.json
+
 # Local / IDE
 website/.vs/
 terminals/

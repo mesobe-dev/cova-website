@@ -7,8 +7,25 @@ const websiteRoot = path.join(__dirname, '..');
 // Prefer PORT (common convention); DEV_PORT still works as an alias.
 const port = process.env.PORT || process.env.DEV_PORT || '8470';
 const host = process.env.DEV_HOST || '0.0.0.0';
-const smtpPort = Number(process.env.MAILDEV_SMTP_PORT || 1025);
+const smtpPort = Number(process.env.MAILDEV_SMTP_PORT || process.env.MAIL_RELAY_PORT || 1025);
 const webPort = Number(process.env.MAILDEV_WEB_PORT || 1080);
+
+function resolveMailMode() {
+    var fromArg = '';
+    process.argv.slice(2).forEach(function(arg) {
+        if (arg === '--mail=real' || arg === '--real') fromArg = 'real';
+        if (arg === '--mail=catch' || arg === '--catch') fromArg = 'catch';
+        if (arg.indexOf('--mail=') === 0) fromArg = arg.slice(7);
+    });
+    var mode = (fromArg || process.env.MAIL_MODE || 'catch').toLowerCase();
+    if (mode !== 'catch' && mode !== 'real') {
+        console.error('Unknown MAIL_MODE "' + mode + '". Use catch or real.');
+        process.exit(1);
+    }
+    return mode;
+}
+
+const mailMode = resolveMailMode();
 
 function findPhp() {
     if (process.env.PHP_BIN && fs.existsSync(process.env.PHP_BIN)) {
@@ -70,11 +87,17 @@ function isPortAvailable(checkPort) {
 }
 
 let maildev = null;
+let relayChild = null;
 let phpChild = null;
 
 function shutdown() {
     if (maildev) {
-        maildev.close();
+        try { maildev.close(); } catch (err) {}
+        maildev = null;
+    }
+    if (relayChild) {
+        try { relayChild.kill('SIGTERM'); } catch (err2) {}
+        relayChild = null;
     }
 }
 
@@ -82,6 +105,7 @@ function startPhp() {
     const phpBin = findPhp();
     const router = path.join(websiteRoot, 'router.php');
     const mailFrom = getMailFrom();
+    // Windows PHP mail() uses SMTP/smtp_port (no auth). Both catch + real listen locally.
     const args = [
         '-d', 'SMTP=127.0.0.1',
         '-d', 'smtp_port=' + smtpPort,
@@ -89,10 +113,12 @@ function startPhp() {
         '-S', host + ':' + port, router,
     ];
 
+    console.log('Mail mode: ' + mailMode + (mailMode === 'catch' ? ' (MailDev)' : ' (SMTP relay → real inbox)'));
     console.log('Starting PHP dev server at http://localhost:' + port + '/');
     console.log('On your phone, use http://<this-pc-lan-ip>:' + port + '/');
     console.log('Listening on ' + host + ':' + port);
     console.log('Using PHP: ' + phpBin);
+    console.log('PHP mail() → 127.0.0.1:' + smtpPort);
 
     phpChild = spawn(phpBin, args, {
         cwd: websiteRoot,
@@ -136,6 +162,42 @@ function startMaildev() {
     });
 }
 
+function startSmtpRelay() {
+    const localConfig = path.join(websiteRoot, 'dev-smtp.local.json');
+    if (!fs.existsSync(localConfig)) {
+        console.error('');
+        console.error('Real mail mode needs ' + localConfig);
+        console.error('1. Copy website/dev-smtp.example.json → website/dev-smtp.local.json');
+        console.error('2. Fill in host / user / pass / from (pass never goes in git)');
+        console.error('3. Run npm run dev:real again');
+        console.error('');
+        process.exit(1);
+    }
+
+    relayChild = spawn(process.execPath, [path.join(__dirname, 'smtp-relay.cjs')], {
+        cwd: websiteRoot,
+        stdio: 'inherit',
+        shell: false,
+        env: Object.assign({}, process.env, {
+            MAIL_RELAY_PORT: String(smtpPort),
+            MAIL_RELAY_HOST: '127.0.0.1'
+        })
+    });
+
+    relayChild.on('exit', function(code) {
+        if (code) {
+            console.error('SMTP relay exited with code ' + code);
+            if (phpChild) phpChild.kill('SIGTERM');
+            process.exit(code);
+        }
+    });
+
+    relayChild.on('error', function(err) {
+        console.error('Failed to start SMTP relay:', err.message);
+        process.exit(1);
+    });
+}
+
 async function main() {
     const phpFree = await isPortAvailable(Number(port));
     const smtpFree = await isPortAvailable(smtpPort);
@@ -152,7 +214,14 @@ async function main() {
         process.exit(1);
     }
 
-    if (smtpFree && webFree) {
+    if (mailMode === 'real') {
+        if (!smtpFree) {
+            console.error('Local SMTP port ' + smtpPort + ' is busy; the real-mail relay needs it.');
+            console.error('Stop MailDev / the other listener, or set MAIL_RELAY_PORT / MAILDEV_SMTP_PORT.');
+            process.exit(1);
+        }
+        startSmtpRelay();
+    } else if (smtpFree && webFree) {
         try {
             startMaildev();
         } catch (err) {
@@ -169,7 +238,8 @@ async function main() {
         console.warn('Set MAILDEV_WEB_PORT to a free port (SMTP is MAILDEV_SMTP_PORT, default 1025).');
     }
 
-    startPhp();
+    // Give relay/MailDev a moment to bind before PHP starts sending.
+    setTimeout(startPhp, mailMode === 'real' ? 400 : 0);
 }
 
 process.on('SIGINT', function() {
