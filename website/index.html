@@ -939,13 +939,16 @@
             animation-name: vfPressPulse;
         }
 
-        .vf-hud__rec--air {
-            color: #7dffb3;
+        .vf-hud__rec--signal {
+            color: #f5d76e;
+            gap: 0;
         }
 
-        .vf-hud__rec--air .vf-hud__rec-dot {
-            box-shadow: 0 0 0 0 rgba(125, 255, 179, 0.55);
-            animation-name: vfAirPulse;
+        .vf-hud__signal {
+            display: block;
+            width: 0.85rem;
+            height: 0.85rem;
+            flex-shrink: 0;
         }
 
         .vf-hud__meter {
@@ -964,12 +967,6 @@
             0% { box-shadow: 0 0 0 0 rgba(94, 200, 255, 0.55); }
             70% { box-shadow: 0 0 0 8px rgba(94, 200, 255, 0); }
             100% { box-shadow: 0 0 0 0 rgba(94, 200, 255, 0); }
-        }
-
-        @keyframes vfAirPulse {
-            0% { box-shadow: 0 0 0 0 rgba(125, 255, 179, 0.55); }
-            70% { box-shadow: 0 0 0 8px rgba(125, 255, 179, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(125, 255, 179, 0); }
         }
 
         @keyframes modalFocusPull {
@@ -2131,8 +2128,8 @@
                     shutter: "1/1000",
                     alt: "86 m",
                     speed: "11.2 m/s",
-                    lat: "N49.49",
-                    lon: "W117.29",
+                    lat: 49.4924846,
+                    lon: -117.2909233,
                     gimbal: "-32°",
                     flight: "04:18"
                 }
@@ -2334,6 +2331,16 @@
             return s;
         }
 
+        function formatHudCoords(lat, lon) {
+            if (typeof lat === 'number' && typeof lon === 'number') {
+                var latAbs = Math.abs(lat).toFixed(5);
+                var lonAbs = Math.abs(lon).toFixed(5);
+                return latAbs + (lat >= 0 ? ' N' : ' S') + ' · ' + lonAbs + (lon >= 0 ? ' E' : ' W');
+            }
+            if (lat || lon) return [lat, lon].filter(Boolean).join(' · ');
+            return '00.00000 N · 000.00000 W';
+        }
+
         function formatHudReadouts(project) {
             var h = (project && project.hud) || {};
             var kind = h.kind || 'camera';
@@ -2352,10 +2359,16 @@
 
             if (kind === 'drone') {
                 return {
-                    badge: 'AIR',
-                    badgeClass: 'vf-hud__rec vf-hud__rec--air',
+                    badgeClass: 'vf-hud__rec vf-hud__rec--signal',
+                    badgeHtml:
+                        '<svg class="vf-hud__signal" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M4.2 10.2a5.2 5.2 0 0 1 7.6 0"/>' +
+                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M2.4 8a7.6 7.6 0 0 1 11.2 0"/>' +
+                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M0.8 5.8a10 10 0 0 1 14.4 0"/>' +
+                            '<circle cx="8" cy="12.4" r="1.15" fill="currentColor"/>' +
+                        '</svg>',
                     topRight: (h.res || '4K') + ' ' + (h.fps || '30') + ' · ' + (h.codec || 'H.265') + ' · ' + (h.bitrate || '100 Mb/s'),
-                    bottomLeft: 'ALT ' + (h.alt || '80 m') + ' AGL · ' + (h.speed || '10 m/s') + ' · ' + (h.lat || 'N00.00') + ' ' + (h.lon || 'W000.00'),
+                    bottomLeft: 'ALT ' + (h.alt || '80 m') + ' AGL · ' + (h.speed || '10 m/s') + ' · ' + formatHudCoords(h.lat, h.lon),
                     meter: [
                         'ISO ' + (h.iso != null ? h.iso : 100) + ' · ' + (h.shutter || '1/1000'),
                         'GIM ' + (h.gimbal || '0°') + (h.flight ? ' · ' + h.flight : '')
@@ -2377,13 +2390,16 @@
             var meter = (hud.meter || []).map(function(part) {
                 return '<span>' + part + '</span>';
             }).join('');
+            var badgeInner = hud.badgeHtml
+                ? hud.badgeHtml
+                : '<span class="vf-hud__rec-dot"></span>' + (hud.badge || '');
             return '<div class="modal__chrome vf-hud" aria-hidden="true">' +
                 '<span class="vf-hud__bracket vf-hud__bracket--tl"></span>' +
                 '<span class="vf-hud__bracket vf-hud__bracket--tr"></span>' +
                 '<span class="vf-hud__bracket vf-hud__bracket--bl"></span>' +
                 '<span class="vf-hud__bracket vf-hud__bracket--br"></span>' +
                 '<div class="vf-hud__row vf-hud__row--top">' +
-                    '<span class="' + hud.badgeClass + '"><span class="vf-hud__rec-dot"></span>' + hud.badge + '</span>' +
+                    '<span class="' + hud.badgeClass + '">' + badgeInner + '</span>' +
                     '<span>' + hud.topRight + '</span>' +
                 '</div>' +
                 '<div class="vf-hud__row vf-hud__row--bottom">' +
