@@ -34,7 +34,9 @@ Open **http://localhost:8470/**
 
 Override the PHP port if needed: `PORT=8472 npm run dev` (`DEV_PORT` still works as an alias). If the port is already taken, the script exits with a clear error — it will not silently pick another port.
 
-Copy `website/api/contact.config.example.php` → `website/api/contact.config.php` for local tests. MailDev UI defaults to **http://localhost:1080** (SMTP **1025**). Those can clash with other tools; override with `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT`.
+Copy `website/api/contact.config.example.php` → `website/api/contact.config.php` for local tests.
+
+**Local contact mail is a test only:** the form’s PHP `mail()` is caught by **MailDev** at **http://localhost:1080** (SMTP **1025**). Messages show up there — they are **not** delivered to a real inbox. Real delivery is checked only after FTP deploy to cova.ca. MailDev ports can clash with other tools; override with `MAILDEV_WEB_PORT` / `MAILDEV_SMTP_PORT` if needed.
 
 Form posts JSON to `api/contact.php` (same relative path on the live host).
 
