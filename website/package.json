@@ -2,7 +2,8 @@
   "scripts": {
     "dev": "node scripts/dev-php.cjs",
     "dev:static": "live-server --port=8471 --open=/ --watch=. --ignore=node_modules",
-    "dev:php": "node scripts/dev-php.cjs"
+    "dev:php": "node scripts/dev-php.cjs",
+    "check:nelson-video": "node scripts/check-nelson-video-resume.cjs"
   },
   "dependencies": {
     "bootstrap": "^5.3.3",

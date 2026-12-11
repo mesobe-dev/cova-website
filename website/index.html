@@ -940,15 +940,41 @@
         }
 
         .vf-hud__rec--signal {
-            color: #f5d76e;
+            color: #3ddc84;
             gap: 0;
+            transition: color 0.35s ease;
         }
 
-        .vf-hud__signal {
-            display: block;
-            width: 0.85rem;
+        .vf-hud__rec--signal.is-signal-weak {
+            color: #f5d76e;
+        }
+
+        .vf-hud__signal-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 1.5px;
             height: 0.85rem;
+            width: 0.85rem;
             flex-shrink: 0;
+        }
+
+        .vf-hud__signal-bars i {
+            display: block;
+            width: 2px;
+            border-radius: 0.5px;
+            background: currentColor;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+
+        .vf-hud__signal-bars i:nth-child(1) { height: 28%; }
+        .vf-hud__signal-bars i:nth-child(2) { height: 50%; }
+        .vf-hud__signal-bars i:nth-child(3) { height: 72%; }
+        .vf-hud__signal-bars i:nth-child(4) { height: 100%; }
+
+        .vf-hud__rec--signal.is-signal-weak .vf-hud__signal-bars i:nth-child(3),
+        .vf-hud__rec--signal.is-signal-weak .vf-hud__signal-bars i:nth-child(4) {
+            opacity: 0.18;
         }
 
         .vf-hud__meter {
@@ -999,6 +1025,20 @@
                 filter: none;
                 opacity: 1;
                 transform: none;
+            }
+
+            .vf-hud__rec--signal,
+            .vf-hud__signal-bars i {
+                transition: none !important;
+            }
+
+            .vf-hud__rec--signal {
+                color: #3ddc84 !important;
+            }
+
+            .vf-hud__rec--signal.is-signal-weak .vf-hud__signal-bars i:nth-child(3),
+            .vf-hud__rec--signal.is-signal-weak .vf-hud__signal-bars i:nth-child(4) {
+                opacity: 1 !important;
             }
         }
 
@@ -2114,7 +2154,9 @@
                 ],
                 tags: ["Drone", "Survey", "Nelson"],
                 headerCollage: [
-                    { src: "images/port/nelson/commercial.webm", variant: "cards", type: "video" },
+                    // Distinct file bytes from the grid thumb (video/DJI_*.webm) so Chrome
+                    // does not share one demuxer/decoder and cascade-pause the thumb on close.
+                    { src: "images/port/nelson/commercial-modal.webm", variant: "cards", type: "video" },
                     { src: "images/port/nelson/residence-nadir.jpg", variant: "cover-top" },
                     { src: "images/port/nelson/residence-lot.jpg", variant: "cover-top" }
                 ],
@@ -2207,7 +2249,7 @@
                         // Separate URL from grid thumbs (even when file bytes match) + preload none
                         // so the modal does not immediately contend for the same decoded stream.
                         const modalSrc = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'modal=1';
-                        return `<video class="modal__hero-collage__item${variantClass}" src="${modalSrc}" muted loop playsinline preload="metadata"></video>`;
+                        return `<video class="modal__hero-collage__item${variantClass}" src="${modalSrc}" muted loop playsinline autoplay preload="auto"></video>`;
                     }
                     return `<img class="modal__hero-collage__item${variantClass}" src="${src}" alt="">`;
                 }).join('');
@@ -2272,6 +2314,7 @@
         }
 
         var portfolioVideoResumeTimer = null;
+        var portfolioVideoWatchdog = null;
 
         function isPortfolioVideoEligible(video) {
             if (!video || !video.isConnected) return false;
@@ -2307,21 +2350,40 @@
                 clearTimeout(portfolioVideoResumeTimer);
                 portfolioVideoResumeTimer = null;
             }
-            // Immediate + deferred retries: browser media teardown can pause thumbs
-            // again after the first play() (especially when modal used the same webm bytes).
-            var delays = [0, 50, 150, 350, 700];
+            // Immediate + deferred retries: Chrome can pause thumbs again after modal
+            // media teardown even when the modal used a different URL.
+            var delays = [0, 40, 120, 280, 600, 1100, 2000];
             delays.forEach(function(ms) {
                 setTimeout(resumePortfolioVideos, ms);
             });
         }
 
+        function startPortfolioVideoWatchdog() {
+            if (portfolioVideoWatchdog != null) return;
+            portfolioVideoWatchdog = setInterval(function() {
+                document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
+                    if (!isPortfolioVideoEligible(video)) return;
+                    if (!video.paused) return;
+                    playPortfolioVideo(video);
+                });
+            }, 900);
+        }
+
         function detachModalVideos(container) {
             if (!container) return;
-            // Only pause — avoid video.load()/src clearing here; that can cascade-pause
-            // other page videos that share the same decoded webm bytes.
+            // Release modal media fully before DOM wipe (blob URLs + src clear).
             container.querySelectorAll('video').forEach(function(video) {
                 try { video.pause(); } catch (err) {}
                 video.removeAttribute('autoplay');
+                if (video.dataset.blobUrl) {
+                    try { URL.revokeObjectURL(video.dataset.blobUrl); } catch (err) {}
+                    delete video.dataset.blobUrl;
+                }
+                try {
+                    video.removeAttribute('src');
+                    while (video.firstChild) video.removeChild(video.firstChild);
+                    video.load();
+                } catch (err) {}
             });
         }
 
@@ -2361,12 +2423,9 @@
                 return {
                     badgeClass: 'vf-hud__rec vf-hud__rec--signal',
                     badgeHtml:
-                        '<svg class="vf-hud__signal" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
-                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M4.2 10.2a5.2 5.2 0 0 1 7.6 0"/>' +
-                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M2.4 8a7.6 7.6 0 0 1 11.2 0"/>' +
-                            '<path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" d="M0.8 5.8a10 10 0 0 1 14.4 0"/>' +
-                            '<circle cx="8" cy="12.4" r="1.15" fill="currentColor"/>' +
-                        '</svg>',
+                        '<span class="vf-hud__signal-bars" aria-hidden="true">' +
+                            '<i></i><i></i><i></i><i></i>' +
+                        '</span>',
                     topRight: (h.res || '4K') + ' ' + (h.fps || '30') + ' · ' + (h.codec || 'H.265') + ' · ' + (h.bitrate || '100 Mb/s'),
                     bottomLeft: 'ALT ' + (h.alt || '80 m') + ' AGL · ' + (h.speed || '10 m/s') + ' · ' + formatHudCoords(h.lat, h.lon),
                     meter: [
@@ -2409,7 +2468,28 @@
             '</div>';
         }
 
+        var signalHudTimer = null;
+
+        function stopSignalHudAnim() {
+            if (signalHudTimer != null) {
+                clearInterval(signalHudTimer);
+                signalHudTimer = null;
+            }
+        }
+
+        function startSignalHudAnim(panel) {
+            stopSignalHudAnim();
+            var el = panel && panel.querySelector('.vf-hud__rec--signal');
+            if (!el) return;
+            el.classList.remove('is-signal-weak');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            signalHudTimer = setInterval(function() {
+                el.classList.toggle('is-signal-weak');
+            }, 1500);
+        }
+
         function clearModalChrome(panel) {
+            stopSignalHudAnim();
             if (!panel) return;
             panel.querySelectorAll('.modal__chrome').forEach(function(node) {
                 node.remove();
@@ -2432,6 +2512,7 @@
             bodyEl.innerHTML = buildModalHero(project) + `<div class="modal__content">${buildModalContent(project, true)}</div>`;
             bodyEl.scrollTop = 0;
             panel.insertAdjacentHTML('beforeend', buildModalChrome(project));
+            startSignalHudAnim(panel);
 
             // Mark modal open before starting modal media so keep-alive skips thumbs.
             modal.classList.remove('hidden');
@@ -2440,8 +2521,36 @@
 
             bodyEl.querySelectorAll('video').forEach(function(video) {
                 video.muted = true;
+                video.defaultMuted = true;
                 video.playsInline = true;
-                video.play().catch(function() {});
+                video.loop = true;
+                video.setAttribute('muted', '');
+                video.setAttribute('loop', '');
+                video.setAttribute('playsinline', '');
+                // Some Chrome builds still fire 'ended' despite loop; restart cleanly.
+                video.addEventListener('ended', function onModalVideoEnded() {
+                    try {
+                        video.currentTime = 0;
+                        video.play().catch(function() {});
+                    } catch (err) {}
+                });
+
+                // Load modal media through a blob URL so Chrome does not share the
+                // HTTP-cached demuxer/decoder with the grid thumb (byte-identical webms).
+                var httpSrc = video.getAttribute('src');
+                if (httpSrc) {
+                    fetch(httpSrc).then(function(res) { return res.blob(); }).then(function(blob) {
+                        if (!video.isConnected) return;
+                        var blobUrl = URL.createObjectURL(blob);
+                        video.dataset.blobUrl = blobUrl;
+                        video.src = blobUrl;
+                        video.play().catch(function() {});
+                    }).catch(function() {
+                        video.play().catch(function() {});
+                    });
+                } else {
+                    video.play().catch(function() {});
+                }
             });
         }
 
@@ -2486,19 +2595,17 @@
                 var io = new IntersectionObserver(function(entries) {
                     entries.forEach(function(entry) {
                         var video = entry.target;
-                        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                        if (entry.isIntersecting) {
                             video.dataset.offscreen = '0';
+                            video.dataset.ioReady = '1';
                             playPortfolioVideo(video);
                         } else if (video.dataset.ioReady === '1') {
                             // Only mark offscreen after we've seen the element once,
                             // so the initial IO callback doesn't block first autoplay.
                             video.dataset.offscreen = '1';
                         }
-                        if (entry.isIntersecting) {
-                            video.dataset.ioReady = '1';
-                        }
                     });
-                }, { threshold: [0, 0.15, 0.5] });
+                }, { threshold: [0, 0.01, 0.25, 0.5] });
 
                 document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
                     video.dataset.offscreen = '0';
@@ -2508,6 +2615,7 @@
 
             // Kick playback once the intro finishes / in case autoplay was deferred.
             scheduleResumePortfolioVideos();
+            startPortfolioVideoWatchdog();
         }
 
         function launchInteractiveDemo() {
