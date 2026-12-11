@@ -1988,7 +1988,10 @@
                     const variantClass = variant ? ' modal__hero-collage__item--' + variant : '';
                     const isVideo = typeof entry !== 'string' && entry.type === 'video';
                     if (isVideo) {
-                        return `<video class="modal__hero-collage__item${variantClass}" src="${src}" autoplay muted loop playsinline></video>`;
+                        // Separate URL from grid thumbs (even when file bytes match) + preload none
+                        // so the modal does not immediately contend for the same decoded stream.
+                        const modalSrc = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'modal=1';
+                        return `<video class="modal__hero-collage__item${variantClass}" src="${modalSrc}" muted loop playsinline preload="metadata"></video>`;
                     }
                     return `<img class="modal__hero-collage__item${variantClass}" src="${src}" alt="">`;
                 }).join('');
@@ -2052,6 +2055,60 @@
             panel.style.removeProperty('--modal-max-size');
         }
 
+        var portfolioVideoResumeTimer = null;
+
+        function isPortfolioVideoEligible(video) {
+            if (!video || !video.isConnected) return false;
+            if (document.hidden) return false;
+            if (!video.closest('.portfolio-set.is-active')) return false;
+            if (video.dataset.offscreen === '1') return false;
+            var modal = document.getElementById('modal');
+            if (modal && !modal.classList.contains('hidden')) return false;
+            return true;
+        }
+
+        function playPortfolioVideo(video) {
+            if (!isPortfolioVideoEligible(video)) return;
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
+            video.loop = true;
+            video.setAttribute('muted', '');
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            var playAttempt = video.play();
+            if (playAttempt && typeof playAttempt.catch === 'function') {
+                playAttempt.catch(function() {});
+            }
+        }
+
+        function resumePortfolioVideos() {
+            document.querySelectorAll('.portfolio-block-video').forEach(playPortfolioVideo);
+        }
+
+        function scheduleResumePortfolioVideos() {
+            if (portfolioVideoResumeTimer) {
+                clearTimeout(portfolioVideoResumeTimer);
+                portfolioVideoResumeTimer = null;
+            }
+            // Immediate + deferred retries: browser media teardown can pause thumbs
+            // again after the first play() (especially when modal used the same webm bytes).
+            var delays = [0, 50, 150, 350, 700];
+            delays.forEach(function(ms) {
+                setTimeout(resumePortfolioVideos, ms);
+            });
+        }
+
+        function detachModalVideos(container) {
+            if (!container) return;
+            // Only pause — avoid video.load()/src clearing here; that can cascade-pause
+            // other page videos that share the same decoded webm bytes.
+            container.querySelectorAll('video').forEach(function(video) {
+                try { video.pause(); } catch (err) {}
+                video.removeAttribute('autoplay');
+            });
+        }
+
         function showProjectModal(id) {
             const project = projects.find(function(p) { return p.id === id; });
             if (!project) return;
@@ -2066,29 +2123,16 @@
 
             bodyEl.innerHTML = buildModalHero(project) + `<div class="modal__content">${buildModalContent(project, true)}</div>`;
             bodyEl.scrollTop = 0;
-            bodyEl.querySelectorAll('video').forEach(function(video) {
-                video.play().catch(function() {});
-            });
 
+            // Mark modal open before starting modal media so keep-alive skips thumbs.
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             positionModalBelowLogo();
-        }
 
-        function resumePortfolioVideos() {
-            // Opening a modal video (or browser media limits) can pause grid <video> thumbnails.
-            // Always re-assert muted/loop/playsinline and call play() after the modal closes.
-            document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
+            bodyEl.querySelectorAll('video').forEach(function(video) {
                 video.muted = true;
-                video.defaultMuted = true;
                 video.playsInline = true;
-                video.setAttribute('playsinline', '');
-                video.setAttribute('muted', '');
-                video.loop = true;
-                var playAttempt = video.play();
-                if (playAttempt && typeof playAttempt.catch === 'function') {
-                    playAttempt.catch(function() {});
-                }
+                video.play().catch(function() {});
             });
         }
 
@@ -2101,12 +2145,59 @@
             modal.classList.add('hidden');
             panel.classList.remove('modal--has-hero');
             resetModalPosition();
-            // Pause modal videos first so they release the media slot before removal.
-            body.querySelectorAll('video').forEach(function(video) {
-                try { video.pause(); } catch (err) {}
-            });
+            detachModalVideos(body);
             body.innerHTML = '';
-            resumePortfolioVideos();
+            scheduleResumePortfolioVideos();
+        }
+
+        function initPortfolioVideoKeepAlive() {
+            document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
+                video.addEventListener('pause', function() {
+                    // Retry a few times — Chrome sometimes pauses again right after play()
+                    // when a modal video of the same file bytes is torn down.
+                    [0, 50, 150, 400].forEach(function(ms) {
+                        setTimeout(function() {
+                            if (!isPortfolioVideoEligible(video)) return;
+                            if (!video.paused) return;
+                            playPortfolioVideo(video);
+                        }, ms);
+                    });
+                });
+            });
+
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) scheduleResumePortfolioVideos();
+            });
+            window.addEventListener('focus', function() {
+                scheduleResumePortfolioVideos();
+            });
+
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        var video = entry.target;
+                        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+                            video.dataset.offscreen = '0';
+                            playPortfolioVideo(video);
+                        } else if (video.dataset.ioReady === '1') {
+                            // Only mark offscreen after we've seen the element once,
+                            // so the initial IO callback doesn't block first autoplay.
+                            video.dataset.offscreen = '1';
+                        }
+                        if (entry.isIntersecting) {
+                            video.dataset.ioReady = '1';
+                        }
+                    });
+                }, { threshold: [0, 0.15, 0.5] });
+
+                document.querySelectorAll('.portfolio-block-video').forEach(function(video) {
+                    video.dataset.offscreen = '0';
+                    io.observe(video);
+                });
+            }
+
+            // Kick playback once the intro finishes / in case autoplay was deferred.
+            scheduleResumePortfolioVideos();
         }
 
         function launchInteractiveDemo() {
@@ -2504,9 +2595,7 @@
 
             var activeSet = document.querySelector('.portfolio-set.is-active');
             if (activeSet) {
-                activeSet.querySelectorAll('video').forEach(function(video) {
-                    video.play().catch(function() {});
-                });
+                activeSet.querySelectorAll('.portfolio-block-video').forEach(playPortfolioVideo);
             }
             updateThumbnailHalfGap();
             runCaptureSequence(activeSet);
@@ -2519,6 +2608,7 @@
         });
 
         initPortfolioSlideshows();
+        initPortfolioVideoKeepAlive();
         initContactWidget();
 
         var copyrightYear = document.getElementById('copyright-year');
