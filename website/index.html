@@ -830,23 +830,7 @@
             pointer-events: none;
         }
 
-        .modal__style-chip {
-            position: absolute;
-            top: 0.55rem;
-            left: 0.55rem;
-            z-index: 4;
-            pointer-events: none;
-            font-size: 0.5625rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            padding: 0.28rem 0.45rem;
-            background: rgba(0, 0, 0, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            color: rgba(255, 255, 255, 0.85);
-            line-height: 1;
-        }
-
-        /* A — Viewfinder HUD + iris/focus-pull entrance */
+        /* A — Viewfinder HUD + focus-pull entrance */
         .modal[data-modal-style="viewfinder"] {
             background: #0c0c0c;
             border: 2px solid rgba(255, 255, 255, 0.5);
@@ -942,39 +926,6 @@
                 linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95));
             background-size: 18px 3px, 3px 18px;
             background-position: bottom right, bottom right;
-        }
-
-        .vf-hud__focus {
-            position: absolute;
-            top: 38%;
-            left: 50%;
-            width: 72px;
-            height: 72px;
-            transform: translate(-50%, -50%);
-            border: 1px solid rgba(255, 255, 255, 0.55);
-        }
-
-        .vf-hud__focus::before,
-        .vf-hud__focus::after {
-            content: "";
-            position: absolute;
-            background: rgba(255, 255, 255, 0.7);
-        }
-
-        .vf-hud__focus::before {
-            left: 50%;
-            top: -6px;
-            bottom: -6px;
-            width: 1px;
-            transform: translateX(-50%);
-        }
-
-        .vf-hud__focus::after {
-            top: 50%;
-            left: -6px;
-            right: -6px;
-            height: 1px;
-            transform: translateY(-50%);
         }
 
         .vf-hud__row {
@@ -1211,7 +1162,6 @@
         }
 
         @media (max-width: 640px) {
-            .vf-hud__focus { width: 56px; height: 56px; top: 34%; }
             .vf-hud__row { font-size: 0.55rem; left: 12px; right: 12px; }
             .vf-hud__bracket { width: 16px; height: 16px; background-size: 16px 3px, 3px 16px; }
             .modal[data-modal-style="viewfinder"] .modal__close--icon {
@@ -1230,16 +1180,12 @@
                 margin-right: 14px;
                 width: calc(100% - 28px);
             }
-            .modal__style-chip { font-size: 0.5rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
             .modal[data-modal-style="viewfinder"] .modal__body,
             .modal[data-modal-style="contact-sheet"],
             .modal[data-modal-style="iris"] .modal__body,
-            .modal[data-modal-style="viewfinder"] .iris-veil,
-            .modal[data-modal-style="viewfinder"] .iris-veil__disk,
-            .modal[data-modal-style="viewfinder"] .iris-veil__ring,
             .iris-veil,
             .iris-veil__disk,
             .iris-veil__ring,
@@ -1247,8 +1193,7 @@
                 animation: none !important;
             }
 
-            .iris-veil,
-            .modal[data-modal-style="viewfinder"] .iris-veil { display: none; }
+            .iris-veil { display: none; }
             .modal[data-modal-style="iris"] .modal__body,
             .modal[data-modal-style="viewfinder"] .modal__body {
                 filter: none;
@@ -2547,30 +2492,14 @@
             });
         }
 
-        var MODAL_STYLE_LABELS = {
-            viewfinder: 'Style A · Viewfinder + Iris',
-            iris: 'Style B · Aperture Iris',
-            'contact-sheet': 'Style C · Contact Sheet'
-        };
-
         function buildModalChrome(style, project) {
-            var label = MODAL_STYLE_LABELS[style] || '';
-            var chip = label
-                ? '<div class="modal__style-chip" aria-hidden="true">' + label + '</div>'
-                : '';
-
             if (style === 'viewfinder') {
-                return chip +
-                    '<div class="modal__chrome iris-veil" aria-hidden="true">' +
-                        '<div class="iris-veil__disk"></div>' +
-                        '<div class="iris-veil__ring"></div>' +
-                    '</div>' +
-                    '<div class="modal__chrome vf-hud" aria-hidden="true">' +
+                // Focus-pull blur-to-sharp stays on .modal__body; no iris disk / reticle / style chip.
+                return '<div class="modal__chrome vf-hud" aria-hidden="true">' +
                         '<span class="vf-hud__bracket vf-hud__bracket--tl"></span>' +
                         '<span class="vf-hud__bracket vf-hud__bracket--tr"></span>' +
                         '<span class="vf-hud__bracket vf-hud__bracket--bl"></span>' +
                         '<span class="vf-hud__bracket vf-hud__bracket--br"></span>' +
-                        '<span class="vf-hud__focus"></span>' +
                         '<div class="vf-hud__row vf-hud__row--top">' +
                             '<span class="vf-hud__rec"><span class="vf-hud__rec-dot"></span>REC</span>' +
                             '<span>ISO 200 · f/2.8 · 1/500</span>' +
@@ -2583,8 +2512,7 @@
             }
 
             if (style === 'iris') {
-                return chip +
-                    '<div class="modal__chrome iris-veil" aria-hidden="true">' +
+                return '<div class="modal__chrome iris-veil" aria-hidden="true">' +
                         '<div class="iris-veil__disk"></div>' +
                         '<div class="iris-veil__ring"></div>' +
                     '</div>';
@@ -2595,8 +2523,7 @@
                     .replace(/[^A-Za-z0-9]+/g, '')
                     .slice(0, 8)
                     .toUpperCase() || 'COVA';
-                return chip +
-                    '<div class="modal__chrome film-frame" aria-hidden="true">' +
+                return '<div class="modal__chrome film-frame" aria-hidden="true">' +
                         '<div class="film-frame__edge film-frame__edge--left"></div>' +
                         '<div class="film-frame__edge film-frame__edge--right"></div>' +
                         '<div class="film-frame__code">' + code + ' · 03</div>' +
@@ -2607,7 +2534,7 @@
                     '</div>';
             }
 
-            return chip;
+            return '';
         }
 
         function applyModalStyle(panel, style) {
